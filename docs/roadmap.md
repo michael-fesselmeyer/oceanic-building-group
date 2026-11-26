@@ -7,7 +7,7 @@ one or a few issues.
 
 | Address                        | Page              | Purpose                                                                                  |
 | ------------------------------ | ----------------- | ---------------------------------------------------------------------------------------- |
-| `/`                            | Home              | Slideshow, introduction, the four services, process, design partner, contact             |
+| `/`                            | Home              | Slideshow, introduction, the four services, testimonials, contact                        |
 | `/portfolio/`                  | Portfolio         | Editorial layout with filters: custom homes, renovations, commercial, under construction |
 | `/portfolio/<project>/`        | Project           | Gallery, stats, story, interior design credit, next and previous                         |
 | `/services/`                   | Services          | Overview of the four service lines                                                       |

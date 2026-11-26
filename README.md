@@ -9,14 +9,12 @@ into enquiries through a short intake form that notifies the office straight awa
 ## What it does
 
 - **A photographic first impression.** Under a white header with the logo small at its left, the
-  home page opens on a slideshow of the company's finished homes: each slide is two photographs
-  from one project, fading in one after the other, with nothing written over them.
-  Phones show one photograph at a time. A small button pauses it, and it stays on the first
+  home page opens on a slideshow of the company's finished homes, one project at a time, each
+  photograph slowly zooming out before the next fades in, with nothing written over them. A small button pauses it, and it stays on the first
   slide without JavaScript or with reduced motion. Just below sit the headline, the call to
   action and links into the portfolio's categories; individual projects live on the portfolio.
-  Below them come the four service lines as a numbered index, the stages of a build along a
-  timeline, the interior design partner, client testimonials once any are published, and a
-  closing band that leads to the contact page. A section with nothing to show is left out.
+  Below them come the four service lines as a numbered index, client testimonials once any are
+  published, and a closing band that leads to the contact page. A section with nothing to show is left out.
 - **Portfolio first.** Projects are content files with photographs, stats and a story. The
   portfolio index lays them out editorially and filters by category and status through plain
   links, so filtering works without JavaScript. Each project has its own page at

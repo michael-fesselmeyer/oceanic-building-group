@@ -6,11 +6,11 @@
 //   projects  The projects shown, in order (heroSlides in src/lib/home.ts). Without any, the
 //             hero is a short navy band, so the page still opens well when nothing is published.
 //
-// Each slide is one project: two photographs from it side by side (its cover and the first of its
-// gallery), cropped square from the middle so little of either is lost. When the slide changes
-// they fade in one after the other, and each slowly zooms out from close up while it shows. On a
-// phone only the first photograph of a slide shows, across the whole width, and the second is
-// never downloaded.
+// Each slide is one project: HERO_PANELS photographs of it (src/lib/home.ts; the cover first, then
+// the gallery), laid out as PANEL_LAYOUTS in src/lib/hero-photo.ts describes. The site uses one,
+// filling the frame. When the slide changes its photographs fade in one after another, and each
+// slowly zooms out from close up while it shows. On a phone only the first photograph of a slide
+// shows, across the whole width, and the others are never downloaded.
 //
 // The first photograph of the first slide is the page's largest image: it loads straight away
 // with high priority and the page preloads its AVIF sources. Every other photograph is lazy.

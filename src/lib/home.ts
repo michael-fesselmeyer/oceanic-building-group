@@ -4,7 +4,7 @@
 export const HERO_SLIDE_LIMIT = 6;
 
 /** How many photographs of a project each slide shows: 1, 2 or 4 (see PANEL_LAYOUTS). */
-export const HERO_PANELS = 2;
+export const HERO_PANELS = 1;
 
 /**
  * The projects whose covers make the home page slideshow: featured projects first, then the
@@ -25,13 +25,6 @@ export interface HomeService {
   title: string;
   summary: string;
   href: string;
-}
-
-/** A stage of the build as the home page's short version of the process shows it. */
-export interface HomeStep {
-  title: string;
-  /** Typical length, shown only when the stage's file supplies one. */
-  duration?: string;
 }
 
 /** A client testimonial, already reduced to plain text. */

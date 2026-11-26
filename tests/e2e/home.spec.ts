@@ -50,7 +50,7 @@ test.describe('home page', () => {
     lazy.forEach((value) => expect(value).toBe('lazy'));
   });
 
-  test('serves square crops of the photographs', async ({ page }) => {
+  test('serves each photograph whole, at its own proportions', async ({ page }) => {
     const photo = page.locator('.hero [data-slide] img').first();
     await expect(photo).toHaveJSProperty('complete', true);
     // decode() settles once the chosen source is loaded, so its own size can be read.
@@ -58,8 +58,9 @@ test.describe('home page', () => {
       await img.decode();
       return img.naturalWidth / img.naturalHeight;
     });
-    // Every panel is a square crop: half the screen wide on a computer, the full width of a phone.
-    expect(shape).toBeCloseTo(1, 1);
+    // One photograph per slide fills the frame, so it is served uncropped: the project photographs
+    // are all landscape.
+    expect(shape).toBeGreaterThan(1);
   });
 
   test('puts the headline, the call to action and links into the work below it', async ({
@@ -115,25 +116,6 @@ test.describe('home page', () => {
     await expect(section.getByRole('link', { name: 'All services' })).toHaveAttribute(
       'href',
       '/services/',
-    );
-  });
-
-  test('shows the stages of a build in order and links to Our Process', async ({ page }) => {
-    const section = page.locator('.home-process');
-    expect(await section.locator('ol > li').count()).toBeGreaterThan(1);
-    await expect(section.locator('ol > li').first()).toContainText('01');
-    await expect(section.getByRole('link', { name: 'See each stage in detail' })).toHaveAttribute(
-      'href',
-      '/process/',
-    );
-  });
-
-  test('introduces the design partner and links to her page', async ({ page }) => {
-    const section = page.locator('.home-partner');
-    await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
-    await expect(section.getByRole('link', { name: /^Meet / })).toHaveAttribute(
-      'href',
-      '/interior-design/',
     );
   });
 
@@ -199,12 +181,7 @@ test.describe('home page sections with other content', () => {
     await expect(hero.locator('img, button')).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Start a Project' }).first()).toBeVisible();
-    for (const section of [
-      '.home-services',
-      '.home-process',
-      '.home-partner',
-      '.home-testimonials',
-    ]) {
+    for (const section of ['.home-services', '.home-testimonials']) {
       await expect(page.locator(section)).toHaveCount(0);
     }
     await expect(page.locator('main > *')).toHaveCount(3);

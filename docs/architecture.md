@@ -303,8 +303,7 @@ in development and preview builds only: their `getStaticPaths` return no pages w
 ## Home page
 
 [`src/pages/index.astro`](../src/pages/index.astro) reads the content and composes the sections
-in order: slideshow, introduction, services, process, design partner, testimonials and the contact
-band. Each section is a component in `src/components/home/` that takes plain data (the shapes are
+in order: slideshow, introduction, services, testimonials and the contact band. Each section is a component in `src/components/home/` that takes plain data (the shapes are
 in [`src/lib/home.ts`](../src/lib/home.ts)), so the style guide can feed it made-up content. Every
 section but the slideshow, the introduction and the contact band renders nothing when it has
 nothing to show. The home page lists no individual projects, at the owner's request: the
@@ -313,16 +312,19 @@ photographs and the links lead to the portfolio.
 - **Slideshow.** [`HomeHero`](../src/components/home/HomeHero.astro) fills the rest of the
   first screen under the header with up to six published projects, featured ones first
   (`heroSlides()` in [`src/lib/home.ts`](../src/lib/home.ts)), with nothing written over them. Each
-  slide is one project: two photographs from it side by side (the cover and the first of the
-  gallery). A small script moves to the next slide every seven seconds; its two photographs fade
-  in one after the other (`--duration-slideshow`, `--slideshow-stagger`), and each slowly zooms
-  out from close up while it shows (`--slide-drift-scale`). The script stops while the tab is
-  hidden and shows a small round pause button, since motion that lasts more than five seconds must be stoppable. Without JavaScript, or with reduced
-  motion, the first slide stays and there is no button. Slides not in view are `aria-hidden`.
-- **Crops.** Each photograph is a square crop from its middle, built with `getImage()`
-  (`heroPanelSources()` in [`src/lib/hero-photo.ts`](../src/lib/hero-photo.ts)), 480 to 1440px
-  wide in AVIF and WebP with a JPEG fallback, sized as half the screen. On a phone only the first
-  photograph of each slide shows, across the whole width, and the second is never downloaded.
+  slide is one project's cover, filling the frame. A small script moves to the next slide every
+  seven seconds with a crossfade (`--duration-slideshow`), and each photograph slowly zooms out
+  from close up while it shows (`--slide-drift-scale`). The script stops while the tab is hidden
+  and shows a small round pause button, since motion that lasts more than five seconds must be
+  stoppable. Without JavaScript, or with reduced motion, the first slide stays and there is no
+  button. Slides not in view are `aria-hidden`.
+- **Photographs per slide.** `HERO_PANELS` in `src/lib/home.ts` sets how many photographs of a
+  project each slide shows, and `PANEL_LAYOUTS` in
+  [`src/lib/hero-photo.ts`](../src/lib/hero-photo.ts) how each count is laid out and cropped: one
+  fills the frame uncropped, two stand side by side as square crops, four make a two-by-two grid
+  of wide crops (`--slideshow-stagger` spaces their fade-ins). The site uses one; the owner
+  compared all three. Each photograph comes in AVIF and WebP with a JPEG fallback, 480 to 2400px
+  wide. On a phone only the first photograph of a slide shows.
 - **Loading.** The first photograph of the first slide is `loading="eager"` with
   `fetchpriority="high"`, as the page's largest paint, and the page preloads its AVIF sources.
   Every other photograph is lazy at low priority, and so is every other image on the page.
@@ -336,13 +338,6 @@ photographs and the links lead to the portfolio.
 - **Services.** [`HomeServices`](../src/components/home/HomeServices.astro) lists the `services`
   collection as a numbered, ruled index beside a short introduction that stays in view on wide
   screens. Each title links to its page and the whole row is clickable.
-- **Process.** [`HomeProcess`](../src/components/home/HomeProcess.astro) shows only the stage
-  titles of `processSteps`, numbered from their position, along a ruled timeline on a sand band:
-  one row on wide screens, four and then two columns below 1100px and 800px, a plain list on
-  phones. A stage's typical length appears only when its file has one. It links to `/process/`.
-- **Design partner.** [`HomePartner`](../src/components/home/HomePartner.astro) sets the partner's
-  name beside one sentence about working together, her summary and where she is based, with a
-  link to `/interior-design/`. It is not rendered while `site.designPartner` is `null`.
 - **Testimonials.** [`HomeTestimonials`](../src/components/home/HomeTestimonials.astro) shows
   quotes from `getTestimonials()` (those about the design partner stay on her page): the first
   set large with `PullQuote`, up to two more smaller beside each other. A quote names its project

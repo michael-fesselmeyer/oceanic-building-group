@@ -1,30 +1,19 @@
 ---
 // Home page, top to bottom: a full-screen slideshow of finished homes, the
-// headline and a row of links into the work, the services, the short version
-// of the process, the interior design partner, client testimonials and the
-// closing contact band. Projects are not listed here: the slideshow and the
+// headline and a row of links into the work, the services, client
+// testimonials and the closing contact band. Projects are not listed here: the slideshow and the
 // links lead to the portfolio. Each section renders nothing when its content
 // is empty; the hero, the introduction and the contact band always render.
 import ContactBand from '../components/home/ContactBand.astro';
 import HomeHero from '../components/home/HomeHero.astro';
 import HomeIntro from '../components/home/HomeIntro.astro';
-import HomePartner from '../components/home/HomePartner.astro';
-import HomeProcess from '../components/home/HomeProcess.astro';
 import HomeServices from '../components/home/HomeServices.astro';
 import HomeTestimonials from '../components/home/HomeTestimonials.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import {
-  getDesignPartnerProfile,
-  getProcessSteps,
-  getProjects,
-  getServices,
-  getTestimonials,
-  testimonialQuote,
-} from '../lib/content';
+import { getProjects, getServices, getTestimonials, testimonialQuote } from '../lib/content';
 import { heroPanelSources, preloadsFor } from '../lib/hero-photo';
 import { HERO_PANELS, heroSlides, type HomeQuote } from '../lib/home';
 import { servicePath } from '../lib/services';
-import { site } from '../lib/site';
 
 const slides = heroSlides(await getProjects());
 // The first slide opens the page, so its AVIF sources are preloaded ahead of the fonts.
@@ -37,13 +26,6 @@ const services = (await getServices()).map((service) => ({
   summary: service.data.summary,
   href: servicePath(service.id),
 }));
-
-const steps = (await getProcessSteps()).map((step) => ({
-  title: step.data.title,
-  duration: step.data.duration,
-}));
-
-const partnerProfile = await getDesignPartnerProfile();
 
 // A quote names its project only when that project is published.
 const projectTitles = new Map((await getProjects()).map((p) => [p.id, p.data.title]));
@@ -61,12 +43,6 @@ const quotes: HomeQuote[] = (await getTestimonials()).map((item) => ({
   <HomeHero projects={slides} />
   <HomeIntro />
   <HomeServices services={services} />
-  <HomeProcess steps={steps} />
-  <HomePartner
-    partner={site.designPartner}
-    summary={partnerProfile?.data.summary}
-    basedIn={partnerProfile?.data.basedIn}
-  />
   <HomeTestimonials quotes={quotes} />
   <ContactBand />
 </BaseLayout>

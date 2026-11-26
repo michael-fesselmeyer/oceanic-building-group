@@ -2,13 +2,12 @@
 // Style guide: the home page's sections filled with made-up content, so the
 // cases the real content does not have yet can be checked.
 //
-//   /style-guide/home/       a four-photograph slideshow (one portrait
-//                            cover), three services, three stages, the
-//                            design partner and three testimonials, one
+//   /style-guide/home/       a four-project slideshow (one portrait cover),
+//                            three services and three testimonials, one
 //                            of them naming a project
 //   /style-guide/home/one/   a single photograph (no slideshow controls) and
 //                            a single testimonial
-//   /style-guide/home/none/  every collection empty and no design partner:
+//   /style-guide/home/none/  every collection empty:
 //                            the navy hero, the introduction and the
 //                            contact band only
 //
@@ -17,14 +16,12 @@ import placeholderTall from '../../../assets/placeholders/placeholder-tall.jpg';
 import ContactBand from '../../../components/home/ContactBand.astro';
 import HomeHero from '../../../components/home/HomeHero.astro';
 import HomeIntro from '../../../components/home/HomeIntro.astro';
-import HomePartner from '../../../components/home/HomePartner.astro';
-import HomeProcess from '../../../components/home/HomeProcess.astro';
 import HomeServices from '../../../components/home/HomeServices.astro';
 import HomeTestimonials from '../../../components/home/HomeTestimonials.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import type { Project } from '../../../lib/content';
-import { exampleDesignPartner, exampleProject } from '../../../lib/examples';
-import { type HomeQuote, type HomeService, type HomeStep } from '../../../lib/home';
+import { exampleProject } from '../../../lib/examples';
+import { type HomeQuote, type HomeService } from '../../../lib/home';
 import { launched } from '../../../lib/site';
 
 const lead = exampleProject('example-riverfront-residence', {
@@ -74,12 +71,6 @@ const services: HomeService[] = [
   },
 ];
 
-const steps: HomeStep[] = [
-  { title: 'Example first stage' },
-  { title: 'Example stage with a length', duration: '2 to 3 weeks' },
-  { title: 'Example last stage' },
-];
-
 const quotes: HomeQuote[] = [
   {
     quote: 'A made-up testimonial, set large, to show how the first quote reads on the page.',
@@ -96,7 +87,7 @@ const quotes: HomeQuote[] = [
   },
 ];
 
-const full = { services, steps, partner: exampleDesignPartner };
+const full = { services };
 
 export function getStaticPaths() {
   if (launched) return [];
@@ -121,12 +112,6 @@ const filled = count > 0;
   <HomeHero projects={slides} />
   <HomeIntro />
   <HomeServices services={filled ? full.services : []} />
-  <HomeProcess steps={filled ? full.steps : []} />
-  <HomePartner
-    partner={filled ? full.partner : null}
-    summary="A made-up interior designer, used on the style guide to show the partner section."
-    basedIn="Example City"
-  />
   <HomeTestimonials quotes={quotes.slice(0, count === 1 ? 1 : count > 0 ? 3 : 0)} />
   <ContactBand />
 </BaseLayout>
