@@ -75,27 +75,36 @@ test.describe('/about/ page', () => {
     await expect(page.locator('main')).not.toContainText(/since \d{4}|founded|established/i);
   });
 
-  test('tells the story and links to the services, process and design partner', async ({
-    page,
-  }) => {
+  test('tells the story and links to the services and process', async ({ page }) => {
     const story = page.getByRole('region', { name: 'What we do' });
     await expect(story).toContainText('custom homes');
     await expect(story).toContainText('a plan, a budget and a realistic timeline');
     const hrefs = await story
       .getByRole('link')
       .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-    expect(hrefs).toEqual(['/services/', '/process/', '/interior-design/']);
+    expect(hrefs).toEqual(['/services/', '/process/']);
   });
 
-  test('lists the team in order, text-only while there are no portraits', async ({ page }) => {
+  test('lists the team in order, each portrait described by name', async ({ page }) => {
     const team = page.getByRole('region', { name: 'Who you will work with' });
     await expect(team.getByRole('heading', { level: 3 })).toHaveText(expectedTeam);
     await expect(team.getByText('Managing member')).toHaveCount(2);
-    await expect(team.locator('img')).toHaveCount(0);
+    for (const img of await team.locator('img').all()) {
+      await expect(img).toHaveAttribute('alt', /^Portrait of /);
+    }
+  });
+
+  test('introduces the interior designer with a link to her own website', async ({ page }) => {
+    const ashley = page.locator('#ashley-manfred');
+    await expect(ashley.getByRole('heading', { level: 3 })).toHaveText('Ashley Manfred');
+    await expect(ashley.getByRole('link', { name: 'Visit ashleymanfred.com' })).toHaveAttribute(
+      'href',
+      'https://www.ashleymanfred.com/',
+    );
   });
 
   test('never shows a real estate licensee without a brokerage', async ({ page }) => {
-    await expect(page.getByText('Kim Armato')).toHaveCount(
+    await expect(page.getByRole('heading', { name: 'Kim Armato' })).toHaveCount(
       expectedTeam.includes('Kim Armato') ? 1 : 0,
     );
   });
@@ -110,21 +119,30 @@ test.describe('team list in the style guide', () => {
     await page.goto('/style-guide/');
   });
 
-  test('shows a portrait, the brokerage for a licensee and a long name', async ({ page }) => {
+  test('shows a portrait, the brokerage for a licensee, a website and a long name', async ({
+    page,
+  }) => {
     const team = page.locator('.team-list');
     await expect(team.getByRole('img', { name: 'Portrait of Alex Example' })).toHaveCount(1);
     const agent = team.getByRole('listitem').filter({ hasText: 'Sam Example' });
     await expect(agent).toContainText('Brokerage');
     await expect(agent).toContainText('Example Realty');
-    await expect(team.getByRole('listitem')).toHaveCount(3);
+    const designer = team.getByRole('listitem').filter({ hasText: 'Preferred interior designer' });
+    await expect(
+      designer.getByRole('link', { name: 'Visit interiors.example.test' }),
+    ).toBeVisible();
+    await expect(team.getByRole('listitem')).toHaveCount(4);
   });
 
-  test('lines the names up across a row when one entry has a portrait', async ({ page }) => {
-    test.skip(page.viewportSize()!.width <= 520, 'one column on phones');
-    const names = page.locator('.team-list .name');
-    const tops = await names.evaluateAll((nodes) =>
-      nodes.map((node) => Math.round(node.getBoundingClientRect().top)),
+  test('sets each portrait beside its text, alternating sides', async ({ page }) => {
+    test.skip(page.viewportSize()!.width <= 800, 'portraits stack above the text below 800px');
+    const sides = await page.locator('.team-list .member.has-portrait').evaluateAll((members) =>
+      members.map((member) => {
+        const photo = member.querySelector('.portrait')!.getBoundingClientRect();
+        const text = member.querySelector('.text')!.getBoundingClientRect();
+        return photo.left < text.left ? 'left' : 'right';
+      }),
     );
-    expect(new Set(tops.slice(0, 2)).size).toBe(1);
+    expect(sides.slice(0, 2)).toEqual(['left', 'right']);
   });
 });

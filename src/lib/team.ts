@@ -35,6 +35,15 @@ export function bioParagraphs(body: string | undefined): string[] {
     .filter(Boolean);
 }
 
+/** A website address as people say it: "https://www.studio.example/" becomes "studio.example". */
+export function websiteLabel(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
 /** Alt text for a portrait. */
 export function portraitAlt(name: string): string {
   return `Portrait of ${name.trim()}`;
@@ -48,12 +57,14 @@ export interface TeamCard {
   photo?: ImageMetadata;
   brokerage: string | null;
   bio: string[];
+  /** The person's own website, for someone who works with the company. */
+  website?: string;
 }
 
 /** A team entry's fields and Markdown body, shaped for the team list. */
 export function teamCard(
   id: string,
-  data: LicenseFields & { name: string; role: string; photo?: ImageMetadata },
+  data: LicenseFields & { name: string; role: string; photo?: ImageMetadata; website?: string },
   body: string | undefined,
 ): TeamCard {
   return {
@@ -63,5 +74,6 @@ export function teamCard(
     photo: data.photo,
     brokerage: memberBrokerage(data),
     bio: bioParagraphs(body),
+    website: data.website,
   };
 }

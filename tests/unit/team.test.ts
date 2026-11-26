@@ -8,6 +8,7 @@ import {
   memberBrokerage,
   portraitAlt,
   teamCard,
+  websiteLabel,
 } from '../../src/lib/team';
 
 describe('canShowMember', () => {
@@ -109,5 +110,16 @@ describe('team content', () => {
     for (const entry of entries.filter((item) => item.licensee && !item.brokerage)) {
       expect(entry.draft, entry.file).toBe(true);
     }
+  });
+});
+
+describe('websiteLabel', () => {
+  it('shows the address without the scheme, www or path', () => {
+    expect(websiteLabel('https://www.interiors.example.test/')).toBe('interiors.example.test');
+    expect(websiteLabel('https://studio.example.test/about')).toBe('studio.example.test');
+  });
+
+  it('returns anything that is not an address unchanged', () => {
+    expect(websiteLabel('not a url')).toBe('not a url');
   });
 });

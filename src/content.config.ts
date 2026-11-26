@@ -224,6 +224,11 @@ const team = defineCollection({
           .min(2, { error: 'The brokerage name is missing.' })
           .max(100, { error: 'The brokerage name is too long: keep it to 100 characters.' })
           .optional(),
+        /** The person's own website, for someone who works with the company, such as the design
+            partner. Linked under their biography. */
+        website: z
+          .url({ error: 'The website must be a full address, starting with https://.' })
+          .optional(),
         order: z.number().int().default(100),
         draft: z.boolean({ error: 'draft must be true or false.' }).default(false),
       })
@@ -253,14 +258,6 @@ const testimonials = defineCollection({
     /** Who said it, without a full name unless the client agreed: "Homeowner, Juno Beach". */
     attribution: z.string().max(80),
     project: reference('projects').optional(),
-    /**
-     * True when the quote is about the interior design partner's work. It is
-     * then shown on the interior design page instead of with the builder's
-     * own testimonials.
-     */
-    aboutDesignPartner: z
-      .boolean({ error: 'aboutDesignPartner must be true or false.' })
-      .default(false),
     order: z.number().int().default(100),
     draft: z.boolean().default(false),
   }),
@@ -277,37 +274,6 @@ const processSteps = defineCollection({
   }),
 });
 
-// The interior design partner's introduction on /interior-design/. One file
-// only; the biography is its Markdown body. The partner's name and website
-// are business facts and live in src/lib/site.ts.
-const designPartner = defineCollection({
-  loader: markdown('design-partner'),
-  schema: z.strictObject({
-    /** One or two sentences that open the page, under the partner's name. */
-    summary: z
-      .string()
-      .min(40, { error: 'The summary is too short: write at least 40 characters.' })
-      .max(220, { error: 'The summary is too long: keep it to 220 characters or fewer.' }),
-    seoDescription: z
-      .string()
-      .min(50, { error: 'The search description is too short: write at least 50 characters.' })
-      .max(160, {
-        error: 'The search description is too long: keep it to 160 characters or fewer.',
-      }),
-    /** Where the studio is, for example "New York City". */
-    basedIn: z
-      .string()
-      .max(60, { error: 'basedIn is too long: keep it to 60 characters or fewer.' })
-      .optional(),
-    /** Places the partner takes on work, one per line. */
-    worksIn: z
-      .array(z.string().max(40, { error: 'Each place in worksIn must be 40 characters or fewer.' }))
-      .max(12, { error: 'List at most 12 places in worksIn.' })
-      .default([]),
-    draft: z.boolean({ error: 'draft must be true or false.' }).default(false),
-  }),
-});
-
 export const collections = {
   projects,
   services,
@@ -315,5 +281,4 @@ export const collections = {
   team,
   testimonials,
   processSteps,
-  designPartner,
 };

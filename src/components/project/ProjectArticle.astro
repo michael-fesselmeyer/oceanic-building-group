@@ -39,7 +39,7 @@ import {
   latestProgressDate,
   projectFacts,
 } from '../../lib/project-page';
-import { site, type DesignPartner } from '../../lib/site';
+import { designPartnerLink, site, type DesignPartner } from '../../lib/site';
 import { projectStats, visibleStats } from '../../lib/stats';
 import { townPath } from '../../lib/towns';
 
@@ -159,8 +159,9 @@ const LONG_TITLE = 48;
               Interiors
             </h2>
             <p>
-              Interior design by <TextLink href="/interior-design/">{partner.name}</TextLink>, our
-              interior design partner.
+              Interior design by{' '}
+              <TextLink href={designPartnerLink(partner)}>{partner.name}</TextLink>, our preferred
+              interior designer.
             </p>
           </section>
         )}

@@ -1,15 +1,16 @@
 ---
-// The team on the About page: one entry per person with name, role, the
-// brokerage for a real estate licensee, and the biography. A portrait is
-// shown above the name when the entry has one; without one the entry is
-// set in type alone on a rule, so a team with no portraits still reads as
-// a finished list. An empty team renders nothing.
+// The team on the About page: one row per person, with their portrait beside the name, role,
+// the brokerage for a real estate licensee, the biography and, for someone who works with the
+// company such as the design partner, a link to their own website. Portraits alternate sides
+// down the page. An entry without a portrait is set in type alone on a rule, so it still reads
+// as finished. An empty team renders nothing.
 //
 //   members       From `teamCard()` in src/lib/team.ts, in display order.
 //   headingLevel  Level of each name, 3 by default. Use the level below
 //                 the heading of the section the list sits in.
 import Photo from '../Photo.astro';
-import { portraitAlt, type TeamCard } from '../../lib/team';
+import TextLink from '../TextLink.astro';
+import { portraitAlt, websiteLabel, type TeamCard } from '../../lib/team';
 
 interface Props {
   members: TeamCard[];
@@ -18,20 +19,19 @@ interface Props {
 
 const { members, headingLevel = 3 } = Astro.props;
 const Heading = `h${headingLevel}` as const;
-const withPortraits = members.some((member) => member.photo);
 ---
 
 {members.length > 0 && (
-  <ul role="list" class:list={['team-list', { 'with-portraits': withPortraits }]}>
+  <ul role="list" class="team-list">
     {members.map((member) => (
-      <li class="member" id={member.id}>
+      <li class:list={['member', { 'has-portrait': member.photo }]} id={member.id}>
         {member.photo && (
           <div class="portrait">
             <Photo
               src={member.photo}
               alt={portraitAlt(member.name)}
-              widths={[320, 480, 720]}
-              sizes="(max-width: 520px) 100vw, (max-width: 1100px) 45vw, 24rem"
+              widths={[360, 540, 720, 960]}
+              sizes="(max-width: 800px) min(100vw, 24rem), 30vw"
               ratio="4 / 5"
             />
           </div>
@@ -52,6 +52,11 @@ const withPortraits = members.some((member) => member.photo);
               ))}
             </div>
           )}
+          {member.website && (
+            <p class="website">
+              <TextLink href={member.website}>Visit {websiteLabel(member.website)}</TextLink>
+            </p>
+          )}
         </div>
       </li>
     ))}
@@ -61,33 +66,24 @@ const withPortraits = members.some((member) => member.photo);
 <style>
   .team-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--space-8) var(--space-6);
+    gap: var(--section-gap);
   }
 
-  .member {
+  /* A portrait and the text beside it; every other portrait goes on the right, counting only the
+     entries that have one. */
+  .member.has-portrait {
     display: grid;
-    gap: var(--space-5);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    align-items: start;
+    gap: var(--space-8);
   }
 
-  /* When anyone has a portrait, each entry spans a portrait row and a text
-     row shared with its neighbors, so names line up across the row whether
-     or not an entry has a portrait. */
-  .with-portraits {
-    row-gap: 0;
-    margin-bottom: calc(-1 * var(--space-8));
+  .member.has-portrait:nth-child(even of .has-portrait) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   }
 
-  .with-portraits .member {
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-    row-gap: var(--space-5);
-    margin-bottom: var(--space-8);
-  }
-
-  .with-portraits .text {
-    grid-row: 2;
+  .member.has-portrait:nth-child(even of .has-portrait) .portrait {
+    order: 2;
   }
 
   .text {
@@ -96,6 +92,11 @@ const withPortraits = members.some((member) => member.photo);
     gap: var(--space-3);
     padding-top: var(--space-4);
     border-top: 1px solid var(--color-heading);
+  }
+
+  /* Without a portrait, the text keeps to a readable width. */
+  .member:not(.has-portrait) .text {
+    max-width: var(--width-prose);
   }
 
   .name {
@@ -127,36 +128,24 @@ const withPortraits = members.some((member) => member.photo);
     max-width: var(--width-prose);
   }
 
-  @media (max-width: 1100px) {
-    .team-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .website {
+    margin-top: var(--space-2);
   }
 
-  @media (max-width: 520px) {
-    .team-list {
+  /* Tablets and phones: the portrait above the text, at a size that leaves the name in view. */
+  @media (max-width: 800px) {
+    .member.has-portrait,
+    .member.has-portrait:nth-child(even of .has-portrait) {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-7);
+      gap: var(--space-5);
     }
 
-    /* One column: nothing to line up with, so entries simply stack. */
-    .with-portraits {
-      margin-bottom: 0;
+    .member.has-portrait:nth-child(even of .has-portrait) .portrait {
+      order: 0;
     }
 
-    .with-portraits .member {
-      grid-row: auto;
-      grid-template-rows: none;
-      margin-bottom: 0;
-    }
-
-    .with-portraits .text {
-      grid-row: auto;
-    }
-
-    /* A full-width portrait would fill the screen; keep it to about half. */
     .portrait {
-      max-width: calc(var(--space-10) * 2);
+      max-width: calc(var(--space-10) * 2.4);
     }
   }
 </style>

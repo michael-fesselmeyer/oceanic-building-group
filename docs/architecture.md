@@ -24,15 +24,14 @@ recipes for editing it are in [content-guide.md](content-guide.md). Schemas are 
 [`src/content.config.ts`](../src/content.config.ts) and are strict: an unknown or misspelled
 field fails the build.
 
-| Collection      | Holds                                                          | Used by                                |
-| --------------- | -------------------------------------------------------------- | -------------------------------------- |
-| `projects`      | Photographs, stats, story, category, town, progress updates    | Portfolio, project pages, home, towns  |
-| `services`      | One page per service line                                      | Services pages, home                   |
-| `towns`         | One page per service-area town, with map coordinates           | Town pages, Areas map, project filters |
-| `team`          | Name, role, optional portrait and biography; licensee details  | About                                  |
-| `testimonials`  | Quote and attribution; `aboutDesignPartner` marks partner ones | Home, project pages, Interior Design   |
-| `processSteps`  | The stages of a build, in order                                | Our Process, home                      |
-| `designPartner` | One file: the partner's summary, places, biography             | Interior Design                        |
+| Collection     | Holds                                                          | Used by                                |
+| -------------- | -------------------------------------------------------------- | -------------------------------------- |
+| `projects`     | Photographs, stats, story, category, town, progress updates    | Portfolio, project pages, home, towns  |
+| `services`     | One page per service line                                      | Services pages, home                   |
+| `towns`        | One page per service-area town, with map coordinates           | Town pages, Areas map, project filters |
+| `team`         | Name, role, optional portrait, biography and website; licensee | About                                  |
+| `testimonials` | Quote and attribution                                          | Home, project pages                    |
+| `processSteps` | The stages of a build, in order                                | Our Process, home                      |
 
 Rules that apply to all of them:
 
@@ -248,9 +247,7 @@ their own versions.
 
 Components used by a single page type live in a subfolder named after it. `project/` holds the
 project page's parts: `ProjectArticle` (the whole page body), `ProjectGallery`,
-`ProjectProgress`, `ProjectBuildStory` and `ProjectPager`; see [Project pages](#project-pages). `design-partner/` holds
-`DesignPartnerArticle`, the body of the interior design page; see
-[Interior design page](#interior-design-page). `home/` holds the home page's sections, from
+`ProjectProgress`, `ProjectBuildStory` and `ProjectPager`; see [Project pages](#project-pages). `home/` holds the home page's sections, from
 `HomeHero` to `ContactBand`; see [Home page](#home-page). `about/` holds `TeamList`, the team on
 the About page; see [About page](#about-page).
 
@@ -288,9 +285,7 @@ how it was built, design partner credit, both neighbors), `/style-guide/project/
 with only the required fields, `/style-guide/project/progress/` shows an under-construction
 project with four progress updates written out of order, one of them without a photograph, and
 `/style-guide/project/short-story/` a finished project with only two progress photographs, which
-gets no build story. `/style-guide/interior-design/` shows the interior design page with a made-up partner,
-credited projects, testimonials and a long biography, and `/style-guide/interior-design/no-partner/`
-shows it with no partner set. `/style-guide/home/` shows every home page section filled with
+gets no build story. `/style-guide/home/` shows every home page section filled with
 made-up content (a four-photograph slideshow with one portrait cover, and three testimonials),
 `/style-guide/home/one/` a single photograph and one testimonial, and `/style-guide/home/none/`
 the page with every collection empty and no design partner. The main
@@ -406,7 +401,7 @@ the content entry is the address.
   that carries `data-gallery`; the gallery and the progress list both use it.
 - **Design partner.** The credit appears only when the project sets `interiorDesignPartner: true`
   and `site.designPartner` in [`src/lib/site.ts`](../src/lib/site.ts) is not `null`. It links to
-  `/interior-design/`.
+  her entry on the About page (`designPartnerLink()`, from `site.designPartner.teamEntry`).
 - **Gallery.** Photographs are stacked one per row at the column width on every screen; a portrait
   one is centered and kept within the `--photo-max-height` token. The list carries `data-gallery`
   and each item `data-gallery-item`, `data-gallery-index` and an id (`photo-1`...).
@@ -626,10 +621,14 @@ the team.
   optional portrait and an optional biography as plain paragraphs in the body (Markdown
   formatting is not supported there). [`src/lib/team.ts`](../src/lib/team.ts) shapes each entry for
   [`TeamList`](../src/components/about/TeamList.astro).
-- **Text-only first.** Without portraits each person is a name and role on a rule, three to a row
-  (two at 1100px, one at 520px). When anyone has a portrait, each entry spans a portrait row and a
-  text row through `subgrid`, so names still line up across a row. The portrait's alt text is
-  "Portrait of" and the name.
+- **One row per person.** A portrait sits beside the name, role and full biography, alternating
+  sides down the page; below 800px it sits above the text. Someone without a portrait is set in
+  type alone on a rule, at a readable width. The portrait's alt text is "Portrait of" and the name.
+  Portraits live in `src/assets/team/`.
+- **The design partner** is a team entry too (`ashley-manfred.md`, role "Preferred interior
+  designer"), with a `website` that shows as a link under her biography. Project credits link to
+  her entry. There is no separate interior design page: the owner asked for her to be introduced
+  alongside the team.
 - **Real estate licensees.** Florida requires a licensee's advertising to give the licensed name
   of their brokerage, and to use the licensee's name as registered. A team member with
   `realEstateLicensee: true` therefore needs `brokerage`, shown under the role, and `name` must be
@@ -638,34 +637,6 @@ the team.
   licensee is also refused. The business should confirm these details with the brokerage before
   launch.
 - **Empty team.** With no published member the team section is left out.
-
-## Interior design page
-
-`/interior-design/` ([`src/pages/interior-design.astro`](../src/pages/interior-design.astro))
-presents the builder's interior design partner. The layout is in
-[`DesignPartnerArticle`](../src/components/design-partner/DesignPartnerArticle.astro); helpers
-for its facts and description are in [`src/lib/design-partner.ts`](../src/lib/design-partner.ts).
-
-- **Where each part comes from.** The name and website are business facts in `site.designPartner`
-  ([`src/lib/site.ts`](../src/lib/site.ts)). The summary, search description, where the partner is
-  based and works, and the biography (the Markdown body) are in the one file in
-  `src/content/design-partner/`. A second published file there stops the build with a plain
-  message, so it is never silently ignored. Credited projects are those with
-  `interiorDesignPartner: true`, in portfolio order. Testimonials with `aboutDesignPartner: true`
-  appear here and are left out of `getTestimonials()`, so a quote about the designer is never
-  shown as one about the builder.
-- **Why a collection and a field.** The biography is long text the business will edit, so it
-  belongs in a Markdown body like every other piece of prose; a one-file collection gives it that
-  without a new kind of loader. Partner quotes are still testimonials (same attribution, project
-  link, order and draft rules), so one boolean marks them instead of a second collection.
-- **Sections without content render nothing.** No credited project, no partner testimonial or an
-  empty biography each leave their section out, heading included. No part of the page needs a
-  photograph: the opening band carries the name, summary and facts in type alone.
-- **No partner set.** When `site.designPartner` is `null`, the page says the partner will be
-  introduced soon, keeps the contact link and is marked `noindex`.
-- **Closing.** The page ends with a link to the partner's website and the contact button.
-- **Credit on project pages.** The project page credit links here; see
-  [Project pages](#project-pages).
 
 ## Intake form
 

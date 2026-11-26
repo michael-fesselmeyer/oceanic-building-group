@@ -1,6 +1,7 @@
 ---
 name: Kim Armato
 role: Client relations and real estate
+photo: ../../assets/team/kim-armato.jpg
 realEstateLicensee: true
 # Florida requires a real estate licensee's advertising to name the brokerage.
 brokerage: Illustrated Properties

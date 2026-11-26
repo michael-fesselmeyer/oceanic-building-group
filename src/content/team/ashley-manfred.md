@@ -1,16 +1,9 @@
 ---
-# The interior design partner's introduction on /interior-design/. Keep one
-# file in this folder. Her name and website are set in src/lib/site.ts.
-summary: Oceanic Building Group's preferred interior designer, based in Tequesta, creating sophisticated, inviting spaces that reflect each client's personality and way of life.
-seoDescription: Meet Ashley Manfred, Oceanic Building Group's preferred interior designer in Tequesta. Timeless design, personalized interiors and close attention to detail.
-basedIn: Tequesta, Florida
-worksIn: # one place per line
-  - Florida
-  - New York
-  - Boston
-  - Connecticut
-  - New Jersey
-  - the Midwest
+name: Ashley Manfred
+role: Preferred interior designer
+realEstateLicensee: false
+website: https://www.ashleymanfred.com/
+order: 40
 draft: false
 ---
 

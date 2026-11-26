@@ -1,6 +1,7 @@
 ---
 name: Mike Armato
 role: Managing member
+photo: ../../assets/team/mike-armato.jpg
 realEstateLicensee: false
 order: 20
 draft: false

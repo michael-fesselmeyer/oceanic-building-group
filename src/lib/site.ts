@@ -11,13 +11,15 @@ export interface PostalAddress {
 }
 
 /**
- * The interior designer the company works with on selected projects. Her
- * introduction and biography are in src/content/design-partner/.
+ * The interior designer the company works with on selected projects. She is
+ * introduced with the team on the About page (src/content/team/).
  */
 export interface DesignPartner {
   name: string;
   /** The partner's own website. */
   url: string;
+  /** Her entry's file name in src/content/team/, which is also its anchor on /about/. */
+  teamEntry: string;
 }
 
 export interface SiteFacts {
@@ -36,9 +38,8 @@ export interface SiteFacts {
    */
   principalsExperienceYears: number | null;
   /**
-   * Presented on /interior-design/ and credited on project pages marked
-   * `interiorDesignPartner: true`. While `null`, no credit is shown anywhere
-   * and the interior design page says the partner will be introduced soon.
+   * Credited on project pages marked `interiorDesignPartner: true`, with a
+   * link to her entry on the About page. While `null`, no credit is shown.
    */
   designPartner: DesignPartner | null;
 }
@@ -60,6 +61,7 @@ export const site: SiteFacts = {
   designPartner: {
     name: 'Ashley Manfred',
     url: 'https://www.ashleymanfred.com/',
+    teamEntry: 'ashley-manfred',
   },
 };
 
@@ -85,7 +87,6 @@ export const auditFixtures: boolean = import.meta.env?.PUBLIC_AUDIT_FIXTURES ===
 export const navigation = [
   { label: 'Portfolio', href: '/portfolio/' },
   { label: 'Services', href: '/services/' },
-  { label: 'Interior Design', href: '/interior-design/' },
   { label: 'Our Process', href: '/process/' },
   { label: 'About', href: '/about/' },
 ] as const;
@@ -94,3 +95,8 @@ export const contactLink = { label: 'Start a Project', href: '/contact/' } as co
 
 /** The index of the towns the business serves. Linked from the footer. */
 export const areasLink = { label: 'Areas We Serve', href: '/areas/' } as const;
+
+/** Where a project's interior design credit links: the partner's entry on the About page. */
+export function designPartnerLink(partner: DesignPartner): string {
+  return `/about/#${partner.teamEntry}`;
+}

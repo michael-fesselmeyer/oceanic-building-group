@@ -50,11 +50,13 @@ test.describe('project page with every part', () => {
     await expect(features).toHaveCount(5);
   });
 
-  test('credits the design partner with a link to the interior design page', async ({ page }) => {
+  test('credits the design partner with a link to her entry on the About page', async ({
+    page,
+  }) => {
     const credit = page.getByRole('region', { name: 'Interiors' });
     await expect(credit.getByRole('link', { name: 'Example Interiors Studio' })).toHaveAttribute(
       'href',
-      '/interior-design/',
+      '/about/#example-designer',
     );
   });
 

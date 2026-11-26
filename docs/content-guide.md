@@ -109,7 +109,7 @@ edits:
   way builders do: `bathrooms: '5.2'` means five full and two half baths.
 - **Year:** `completedYear: 2024`.
 - **Interior design credit:** `interiorDesignPartner: true` credits the interior design partner on
-  the page and lists the project on `/interior-design/`.
+  the page, with a link to her entry on the About page.
 - **Town:** `town: jupiter` links the project to that town's page (the value is the file name of a
   town in `src/content/towns/`). _Available once pull request #57 (Areas We Serve) is merged._
 
@@ -237,7 +237,6 @@ The number is the position in the list, counting from 0: `progress.1` is the sec
    ---
    attribution: Homeowners, Jupiter
    project: river-house # optional: the file name of the project
-   aboutDesignPartner: false
    order: 10
    draft: false
    ---
@@ -245,8 +244,6 @@ The number is the position in the list, counting from 0: `progress.1` is the sec
    ```
 
 - Use the client's full name only if they agreed. "Homeowners, Jupiter" is enough.
-- Set `aboutDesignPartner: true` when the quote is about the interior designer's work. It then
-  shows on `/interior-design/` instead of with the builder's testimonials.
 - Testimonials appear on the home page.
 
 What the check prints when `attribution` is missing:
@@ -345,6 +342,7 @@ there, for example to `src/content/team/jane-doe.md`.
 name: Jane Doe
 role: Project manager
 # photo: ../../assets/team/jane-doe.jpg   # optional: a portrait, about 1600px tall
+# website: https://www.example.test/      # optional: their own website
 realEstateLicensee: false
 order: 40
 draft: false
@@ -371,16 +369,12 @@ check:
 
 ### Update the interior design partner
 
-- Her name and website are in `src/lib/site.ts`, under `designPartner`.
-- Her introduction is in `src/content/design-partner/ashley-manfred.md`: a `summary` (40 to 220
-  characters), a `seoDescription` (50 to 160), `basedIn`, the places in `worksIn` (one per line,
-  each starting with `- `) and the biography as the body. Keep that folder to one file.
+- She is on the About page with the team: her biography, portrait and website are in
+  `src/content/team/ashley-manfred.md`, like everyone else's. `website:` shows as a link under
+  her biography.
+- Her name and website for project credits are in `src/lib/site.ts`, under `designPartner`.
+  `teamEntry` there is the name of her file in `src/content/team/`, so credits link to her entry.
 - Credit her on a project with `interiorDesignPartner: true` in the project's file.
-
-```text
-[InvalidContentEntryDataError] designPartner → ashley-manfred data does not match collection schema.
-  summary: The summary is too short: write at least 40 characters.
-```
 
 ### Set the office phone number and the license number
 

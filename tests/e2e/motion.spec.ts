@@ -170,7 +170,7 @@ test.describe('page transitions', () => {
   });
 
   test('give every project photograph on a page its own name', async ({ page }) => {
-    for (const path of ['/', '/portfolio/', '/interior-design/']) {
+    for (const path of ['/', '/portfolio/']) {
       await page.goto(path);
       const names = await page
         .locator('main *')

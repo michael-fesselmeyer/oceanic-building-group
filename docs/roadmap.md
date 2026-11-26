@@ -15,7 +15,6 @@ one or a few issues.
 | `/services/renovations/`       | Renovations       | Remodels and additions                                                                   |
 | `/services/commercial/`        | Commercial        | Commercial construction and build-outs                                                   |
 | `/services/investors/`         | Investor Partners | Speculative homes, land and joint ventures                                               |
-| `/interior-design/`            | Interior Design   | The design partner: biography, shared projects, testimonials, link                       |
 | `/process/`                    | Our Process       | The stages of a build with typical timelines                                             |
 | `/about/`                      | About             | The company story and team                                                               |
 | `/areas/` and `/areas/<town>/` | Areas We Serve    | One page per town with its local projects                                                |
@@ -51,9 +50,9 @@ Project setup, design tokens, page shell, content schemas, tests, CI and reposit
 
 1. Services overview and the four service pages.
 2. Our Process.
-3. About, with the team.
-4. Interior Design partner page.
-5. Privacy and terms (drafted; the business reviews both texts before launch).
+3. About, with the team and the preferred interior designer (her own page was dropped at the
+   owner's request).
+4. Privacy and terms (drafted; the business reviews both texts before launch).
 
 ### 4. Intake form
 

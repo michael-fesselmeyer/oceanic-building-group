@@ -37,13 +37,11 @@ into enquiries through a short intake form that notifies the office straight awa
 - **A process page that reads like a sequence.** The stages of a build are one Markdown file
   each, shown in order with large numerals on a vertical rule (a plain ordered list on phones). A
   typical duration appears only on a stage whose file supplies one.
-- **An About page that works before the photographs.** The company story and the team, one
-  Markdown file per person. Entries read well in type alone and gain a portrait when one is added.
-  A real estate licensee cannot be published until their brokerage is named, as Florida requires.
-- **An interior design partner page.** `/interior-design/` introduces the builder's interior
-  designer from a Markdown file, adds the projects and client quotes credited to the partner once
-  they are marked, and ends with links to the partner's website and the contact page. Project
-  pages credit the partner and link there.
+- **An About page with the whole team.** The company story, then one row per person, a portrait
+  beside a full biography, from one Markdown file each. The preferred interior designer is part of
+  the team, with a link to her own website, and project pages that credit her link to her entry.
+  Someone without a portrait yet reads well in type alone. A real estate licensee cannot be
+  published until their brokerage is named, as Florida requires.
 - **Built for search.** Static HTML, a unique title and description on every page, structured
   data (the business on every page, breadcrumbs on nested pages, each project with its main
   photograph) built by tested functions, a sitemap generated for the launched site, a share image
@@ -113,8 +111,7 @@ npm run dev
 
 The site is served at `http://localhost:4321`. Every shared component and its variants are shown
 at `http://localhost:4321/style-guide/`. The project page template with made-up projects is at
-`/style-guide/project/`, the interior design page with a made-up partner at
-`/style-guide/interior-design/`, and the home page's sections with every part filled, a single
+`/style-guide/project/`, and the home page's sections with every part filled, a single
 photograph, and nothing to show at `/style-guide/home/`, `/style-guide/home/one/` and
 `/style-guide/home/none/`. None of
 these pages is built for the launched site.
