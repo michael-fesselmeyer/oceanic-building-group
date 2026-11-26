@@ -5,7 +5,7 @@ photo: ../../assets/team/kim-armato.jpg
 realEstateLicensee: true
 # Florida requires a real estate licensee's advertising to name the brokerage.
 brokerage: Illustrated Properties
-order: 30
+order: 20
 draft: false
 ---
 
