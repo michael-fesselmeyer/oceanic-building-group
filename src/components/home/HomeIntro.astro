@@ -1,0 +1,111 @@
+---
+// Just below the slideshow: the page's headline, one line about the company, the call to
+// action, and a row of links into the work, as on a builder's site where the photographs
+// speak first. The projects themselves are one click away, on the portfolio.
+import Button from '../Button.astro';
+import { PORTFOLIO_PATH } from '../../lib/portfolio';
+import { contactLink, site } from '../../lib/site';
+
+const links = [
+  { label: 'Custom homes', href: `${PORTFOLIO_PATH}custom-homes/` },
+  { label: 'Renovations', href: `${PORTFOLIO_PATH}renovations/` },
+  { label: 'Commercial', href: `${PORTFOLIO_PATH}commercial/` },
+  { label: 'All projects', href: PORTFOLIO_PATH },
+];
+---
+
+<section class="container home-intro" aria-labelledby="hero-heading">
+  <p class="label">{site.tagline}</p>
+  <h1 id="hero-heading">Custom homes and renovations in {site.serviceArea}</h1>
+  <p class="lede">
+    Led by principals with more than 30 years of experience, from the first meeting to the handover.
+  </p>
+  <div class="actions">
+    <Button href={contactLink.href}>{contactLink.label}</Button>
+    <Button href={PORTFOLIO_PATH} variant="quiet">
+      See our projects
+    </Button>
+  </div>
+  <nav class="work" aria-label="Our work">
+    <ul role="list">
+      {links.map((link) => (
+        <li>
+          <a href={link.href}>{link.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</section>
+
+<style>
+  .home-intro {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-5);
+    padding-block: var(--space-9) var(--space-8);
+    text-align: center;
+  }
+
+  h1 {
+    max-width: 22ch;
+    font-size: var(--text-3xl);
+    text-wrap: balance;
+  }
+
+  .lede {
+    max-width: 44ch;
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-5);
+    margin-top: var(--space-2);
+  }
+
+  /* The categories as a ruled row of small capitals, the way builders' sites index their work. */
+  .work {
+    width: 100%;
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .work ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3) var(--space-7);
+  }
+
+  .work a {
+    color: var(--color-heading);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: var(--underline-offset);
+    transition: text-decoration-color var(--duration-fast) var(--ease-out);
+  }
+
+  .work a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  @media (max-width: 520px) {
+    .home-intro {
+      padding-block: var(--space-8) var(--space-7);
+    }
+
+    .work ul {
+      gap: var(--space-3) var(--space-5);
+    }
+  }
+</style>

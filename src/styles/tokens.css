@@ -142,8 +142,6 @@
   --focus-offset: 3px;
   --focus-offset-wide: 4px;
 
-  /* Frosted glass behind the header once it turns solid. */
-  --header-blur: 10px;
 
   --duration-fast: 150ms;
   --duration-slow: 600ms;
@@ -152,15 +150,22 @@
   /* How far a section heading or photograph rises as it scrolls into view. */
   --reveal-distance: var(--space-5);
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Home slideshow: the crossfade between photographs, the delay before the second one of a
+     slide, and the slow zoom out on the ones in view, from --slide-drift-scale to their full frame
+     (a little longer than a slide is shown, so it never stops before the next fades in). */
+  --duration-slideshow: 1.4s;
+  --slideshow-stagger: 0.35s;
+  --duration-slide-drift: 8s;
+  --slide-drift-scale: 1.15;
 
   --header-height: 5.5rem;
   /* Height of the wordmark in the header; its width follows. */
   --wordmark-height: 3.25rem;
-  /* Darkness of the scrim behind the header text while the header sits over a photograph.
+  /* Height of the full logo in the header; its width follows. */
+  --logo-height: 4.5rem;
+  /* Darkness of the navy behind white text on a photograph (the slideshow's pause button).
      Worst case is a white photograph: tests/unit/header.test.ts checks white text on it stays
      at 4.5:1 or better. */
-  --header-scrim-strength: 70%;
-  /* The same for the navy behind the home page hero's headline, text and credit. */
   --hero-scrim-strength: 70%;
 }
 
@@ -168,5 +173,6 @@
   :root {
     --header-height: 4.25rem;
     --wordmark-height: 2.5rem;
+    --logo-height: 3.5rem;
   }
 }

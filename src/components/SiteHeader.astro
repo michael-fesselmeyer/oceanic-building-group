@@ -1,32 +1,32 @@
 ---
-// Wordmark, main navigation and the contact button.
+// The logo, main navigation and the contact button.
 //
 // The navigation is one <nav> that behaves two ways with no JavaScript:
 // on wide screens it is a row of links; at 800px and below it becomes a
 // popover opened by the Menu button (closes on Escape and outside tap).
 //
-// Props:
-//   overHero  The page opens with a full-bleed photograph (the first element in <main>).
-//             The header then floats transparent over it, with white text and a scrim behind
-//             the text, and turns solid once the page scrolls past the photograph. In browsers
-//             without scroll-driven animations, and on every page without a hero, the header
-//             is solid from the start. Set through the `overHero` prop of BaseLayout.
+// It is a solid white bar on every page, so the full logo sits on white, never on a photograph.
 import { currentState } from '../lib/nav';
-import { contactLink, navigation } from '../lib/site';
-import Wordmark from './Wordmark.astro';
+import { contactLink, navigation, site } from '../lib/site';
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo-full.webp';
 
-interface Props {
-  overHero?: boolean;
-}
-
-const { overHero = false } = Astro.props;
 const path = Astro.url.pathname;
 ---
 
-<header class:list={['site-header', { 'over-hero': overHero }]}>
+<header class="site-header">
   <div class="container bar">
     <a class="home-link" href="/" aria-current={currentState(path, '/')}>
-      <Wordmark />
+      <span class="logo-panel">
+        <Image
+          src={logo}
+          alt={site.name}
+          widths={[120, 240, 360]}
+          sizes="7rem"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </span>
     </a>
 
     <button class="menu-button label" type="button" popovertarget="site-menu">
@@ -51,97 +51,15 @@ const path = Astro.url.pathname;
 </header>
 
 <style>
-  /*
-   * One number drives the header's look: 0 is "over a photograph" (transparent, white text,
-   * scrim), 1 is "solid" (navy on white). It is 1 unless a scroll-driven animation below moves
-   * it, so a browser without support, and any page without a hero, gets the solid header.
-   */
-  @property --header-solid {
-    syntax: '<number>';
-    inherits: true;
-    initial-value: 1;
-  }
-
-  @keyframes header-solidify {
-    from {
-      --header-solid: 0;
-    }
-
-    to {
-      --header-solid: 1;
-    }
-  }
-
   .site-header {
-    /* Also declared here for browsers without @property, where the registered initial value
-       above does not exist and every color below would be invalid. A running animation still
-       overrides it. */
-    --header-solid: 1;
-    --header-strong: color-mix(
-      in srgb,
-      var(--color-heading) calc(var(--header-solid) * 100%),
-      var(--color-text-on-strong)
-    );
-    --header-link: color-mix(
-      in srgb,
-      var(--color-text) calc(var(--header-solid) * 100%),
-      var(--color-text-on-strong)
-    );
+    --header-strong: var(--color-heading);
+    --header-link: var(--color-text);
 
     position: sticky;
     top: 0;
     z-index: 10;
-    background: color-mix(in srgb, var(--color-page) calc(var(--header-solid) * 92%), transparent);
-    backdrop-filter: blur(calc(var(--header-solid) * var(--header-blur)));
-    border-bottom: 1px solid
-      color-mix(in srgb, var(--color-border) calc(var(--header-solid) * 100%), transparent);
-  }
-
-  /* Scrim: darkens the top of the photograph behind the header text. It is taller than the
-     header so it fades out instead of ending in an edge, and it is gone once the header is solid. */
-  .site-header::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 0;
-    z-index: -1;
-    height: calc(var(--header-height) * 1.8);
-    background: linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-navy-950) var(--header-scrim-strength), transparent) 55%,
-      color-mix(in srgb, var(--color-navy-950) calc(var(--header-scrim-strength) / 3), transparent)
-        80%,
-      transparent
-    );
-    opacity: calc(1 - var(--header-solid));
-    pointer-events: none;
-  }
-
-  /*
-   * Over a hero (supporting browsers only): the header leaves the page flow so the photograph
-   * starts at the top of the screen, and the hero's own view timeline (declared in BaseLayout)
-   * drives --header-solid from 0 to 1 across the last header-height of scrolling before the
-   * photograph ends. Opening the phone menu makes it solid at once so the bar and the sheet
-   * read as one piece.
-   */
-  @supports (animation-timeline: --hero) and (timeline-scope: --hero) {
-    .site-header.over-hero {
-      position: fixed;
-      inset: 0 0 auto 0;
-      animation: header-solidify 1ms linear both;
-      animation-timeline: --hero;
-      animation-range: exit calc(100% - var(--header-height)) exit 100%;
-    }
-
-    .site-header.over-hero:has(.site-nav:popover-open) {
-      animation: none;
-    }
-  }
-
-  /* Reduced motion: no gradual fade, the header switches in one step. */
-  @media (prefers-reduced-motion: reduce) {
-    .site-header.over-hero {
-      animation-timing-function: steps(1, jump-end);
-    }
+    background: var(--color-page);
+    border-bottom: 1px solid var(--color-border);
   }
 
   .site-header :focus-visible {
@@ -159,6 +77,17 @@ const path = Astro.url.pathname;
   .home-link {
     flex-shrink: 0;
     color: var(--header-strong);
+  }
+
+  /* The full logo, small; its own white ground sits on the white bar. */
+  .logo-panel {
+    display: block;
+    line-height: 0;
+  }
+
+  .logo-panel img {
+    width: auto;
+    height: var(--logo-height);
   }
 
   .menu-button {
@@ -212,31 +141,18 @@ const path = Astro.url.pathname;
     text-decoration-thickness: 2px;
   }
 
-  /* Inverts over a photograph: a white button with navy text. */
   .contact-button {
     padding: var(--space-3) var(--space-5);
     border-radius: var(--radius-pill);
-    background: color-mix(
-      in srgb,
-      var(--color-surface-strong) calc(var(--header-solid) * 100%),
-      var(--color-white)
-    );
-    color: color-mix(
-      in srgb,
-      var(--color-text-on-strong) calc(var(--header-solid) * 100%),
-      var(--color-heading)
-    );
+    background: var(--color-surface-strong);
+    color: var(--color-text-on-strong);
     text-decoration: none;
     white-space: nowrap;
     transition: background var(--duration-fast) var(--ease-out);
   }
 
   .contact-button:hover {
-    background: color-mix(
-      in srgb,
-      var(--color-ocean-600) calc(var(--header-solid) * 100%),
-      var(--color-ocean-050)
-    );
+    background: var(--color-ocean-600);
   }
 
   /* Small laptops, tablets and phones: the navigation becomes a full-width sheet. The wordmark,

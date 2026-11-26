@@ -32,7 +32,7 @@ const contrast = (a: number[], b: number[]) => {
 };
 
 describe('scrims over photographs', () => {
-  it.each(['header-scrim-strength', 'hero-scrim-strength'])(
+  it.each(['hero-scrim-strength'])(
     'keep white text at 4.5:1 or better even over a white photograph (%s)',
     (token) => {
       const scrim = hex('color-navy-950');

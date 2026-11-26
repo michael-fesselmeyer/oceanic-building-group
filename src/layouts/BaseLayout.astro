@@ -32,12 +32,6 @@ interface Props {
   /** Extra JSON-LD nodes for this page (see src/lib/structured-data.ts). */
   structuredData?: JsonLd[];
   /**
-   * The page opens with a full-bleed photograph. The header floats over it and turns solid
-   * once the page scrolls past it. The first element inside <main> must be that photograph
-   * section. Leave out on pages without one: they keep the solid header.
-   */
-  overHero?: boolean;
-  /**
    * The photograph the page opens with, as AVIF sources to preload ahead of the fonts, so it is
    * not kept waiting behind them. Compute them with src/lib/hero-photo.ts, from the same call
    * that renders the photograph. Leave out on pages that open with text.
@@ -55,7 +49,6 @@ const {
   noCanonical,
   breadcrumbs,
   structuredData,
-  overHero = false,
   preloadImages = [],
 } = Astro.props;
 ---
@@ -97,11 +90,11 @@ const {
     <Font cssVariable="--font-newsreader" preload={[{ style: 'normal' }]} />
     <Font cssVariable="--font-hanken" preload />
   </head>
-  <body class:list={{ 'over-hero': overHero }}>
+  <body>
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    <SiteHeader overHero={overHero} />
+    <SiteHeader />
     <main id="main" tabindex="-1">
       <slot />
     </main>
@@ -123,22 +116,5 @@ const {
 
   main:focus {
     outline: none;
-  }
-
-  /*
-   * Hero pages: the first element in <main> gets a view timeline, and the body shares it with
-   * the header (a sibling of <main>), which animates against it. The inset starts the timeline
-   * at the header's bottom edge, so it ends when the photograph has scrolled out from under
-   * the header. Browsers without these features ignore the block.
-   */
-  @supports (view-timeline: --hero) and (timeline-scope: --hero) {
-    body.over-hero {
-      timeline-scope: --hero;
-    }
-
-    body.over-hero main > :global(:first-child) {
-      view-timeline: --hero block;
-      view-timeline-inset: var(--header-height) 0;
-    }
   }
 </style>

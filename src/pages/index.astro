@@ -1,12 +1,13 @@
 ---
-// Home page, top to bottom: the hero, the featured projects, the services,
-// the short version of the process, the interior design partner, client
-// testimonials and the closing contact band. Each section renders nothing
-// when its content is empty; the hero and the contact band always render.
-// The first featured project's cover is the hero photograph.
+// Home page, top to bottom: a full-screen slideshow of finished homes, the
+// headline and a row of links into the work, the services, the short version
+// of the process, the interior design partner, client testimonials and the
+// closing contact band. Projects are not listed here: the slideshow and the
+// links lead to the portfolio. Each section renders nothing when its content
+// is empty; the hero, the introduction and the contact band always render.
 import ContactBand from '../components/home/ContactBand.astro';
-import FeaturedProjects from '../components/home/FeaturedProjects.astro';
 import HomeHero from '../components/home/HomeHero.astro';
+import HomeIntro from '../components/home/HomeIntro.astro';
 import HomePartner from '../components/home/HomePartner.astro';
 import HomeProcess from '../components/home/HomeProcess.astro';
 import HomeServices from '../components/home/HomeServices.astro';
@@ -14,21 +15,22 @@ import HomeTestimonials from '../components/home/HomeTestimonials.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   getDesignPartnerProfile,
-  getFeaturedProjects,
   getProcessSteps,
   getProjects,
   getServices,
   getTestimonials,
   testimonialQuote,
 } from '../lib/content';
-import { homeHeroSources, preloadsFor } from '../lib/hero-photo';
-import { splitFeatured, type HomeQuote } from '../lib/home';
+import { heroPanelSources, preloadsFor } from '../lib/hero-photo';
+import { HERO_PANELS, heroSlides, type HomeQuote } from '../lib/home';
 import { servicePath } from '../lib/services';
 import { site } from '../lib/site';
 
-const { lead, rest } = splitFeatured(await getFeaturedProjects());
-// The hero photograph opens the page, so its AVIF sources are preloaded ahead of the fonts.
-const preloadImages = lead ? preloadsFor(await homeHeroSources(lead.data.cover)) : [];
+const slides = heroSlides(await getProjects());
+// The first slide opens the page, so its AVIF sources are preloaded ahead of the fonts.
+const preloadImages = slides[0]
+  ? preloadsFor(await heroPanelSources(slides[0].data.cover, HERO_PANELS))
+  : [];
 
 const services = (await getServices()).map((service) => ({
   title: service.data.title,
@@ -53,12 +55,11 @@ const quotes: HomeQuote[] = (await getTestimonials()).map((item) => ({
 ---
 
 <BaseLayout
-  overHero
   preloadImages={preloadImages}
   description="Custom homes, renovations and commercial construction in Jupiter and the Palm Beaches, built by a team with more than 30 years of experience."
 >
-  <HomeHero project={lead} />
-  <FeaturedProjects projects={rest} />
+  <HomeHero projects={slides} />
+  <HomeIntro />
   <HomeServices services={services} />
   <HomeProcess steps={steps} />
   <HomePartner

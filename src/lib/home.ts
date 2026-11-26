@@ -1,17 +1,23 @@
-// How the home page uses the featured projects.
-import type { Project } from './content';
+// Shapes and helpers for the home page sections.
 
-export interface HomeFeatured {
-  /** Its cover is the hero photograph, and the hero credits it. `null` when nothing is featured. */
-  lead: Project | null;
-  /** The rest, shown under "Selected work". The lead is left out so no photograph repeats. */
-  rest: Project[];
-}
+/** How many projects the home page slideshow shows at most. */
+export const HERO_SLIDE_LIMIT = 6;
 
-/** Splits the featured projects, already in portfolio order, into the hero's and the rest. */
-export function splitFeatured(featured: Project[]): HomeFeatured {
-  const [lead = null, ...rest] = featured;
-  return { lead, rest };
+/** How many photographs of a project each slide shows: 1, 2 or 4 (see PANEL_LAYOUTS). */
+export const HERO_PANELS = 2;
+
+/**
+ * The projects whose covers make the home page slideshow: featured projects first, then the
+ * rest in their usual order, never a draft, at most HERO_SLIDE_LIMIT.
+ */
+export function heroSlides<T extends { data: { featured?: boolean; draft?: boolean } }>(
+  projects: readonly T[],
+  limit = HERO_SLIDE_LIMIT,
+): T[] {
+  const published = projects.filter((project) => project.data.draft !== true);
+  const featured = published.filter((project) => project.data.featured);
+  const others = published.filter((project) => !project.data.featured);
+  return [...featured, ...others].slice(0, limit);
 }
 
 /** A service line as the home page lists it. */

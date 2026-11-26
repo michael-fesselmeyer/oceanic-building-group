@@ -8,10 +8,12 @@ into enquiries through a short intake form that notifies the office straight awa
 
 ## What it does
 
-- **A photographic first impression.** The home page opens on a full-bleed photograph of a
-  featured project, with the headline, one call to action and a caption linking to that project.
-  Phones get a portrait crop of the same photograph. The other featured projects follow in a
-  staggered, magazine-style layout. With nothing featured the page opens on a navy band instead.
+- **A photographic first impression.** Under a white header with the logo small at its left, the
+  home page opens on a slideshow of the company's finished homes: each slide is two photographs
+  from one project, fading in one after the other, with nothing written over them.
+  Phones show one photograph at a time. A small button pauses it, and it stays on the first
+  slide without JavaScript or with reduced motion. Just below sit the headline, the call to
+  action and links into the portfolio's categories; individual projects live on the portfolio.
   Below them come the four service lines as a numbered index, the stages of a build along a
   timeline, the interior design partner, client testimonials once any are published, and a
   closing band that leads to the contact page. A section with nothing to show is left out.
@@ -114,8 +116,8 @@ npm run dev
 The site is served at `http://localhost:4321`. Every shared component and its variants are shown
 at `http://localhost:4321/style-guide/`. The project page template with made-up projects is at
 `/style-guide/project/`, the interior design page with a made-up partner at
-`/style-guide/interior-design/`, and the home page's sections with every part filled, one
-featured project, and nothing to show at `/style-guide/home/`, `/style-guide/home/one/` and
+`/style-guide/interior-design/`, and the home page's sections with every part filled, a single
+photograph, and nothing to show at `/style-guide/home/`, `/style-guide/home/one/` and
 `/style-guide/home/none/`. None of
 these pages is built for the launched site.
 

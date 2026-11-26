@@ -1,252 +1,296 @@
 ---
-// The top of the home page: a full-bleed photograph with the headline, one
-// call to action and a credit naming the project in the photograph.
+// The top of the home page: a slideshow of the company's finished homes under the white header,
+// with nothing written over the photographs. The headline and the call to action sit just below
+// it, in HomeIntro.
 //
-//   project  The project whose cover is the photograph (the first featured
-//            one). Without it the hero is a navy band with the same text,
-//            so the page still opens well when nothing is featured.
+//   projects  The projects shown, in order (heroSlides in src/lib/home.ts). Without any, the
+//             hero is a short navy band, so the page still opens well when nothing is published.
 //
-// The photograph is art directed: on a screen taller than it is wide a 3:4
-// crop from the middle of the cover is served, so a phone downloads a file
-// it shows nearly whole instead of a wide one it shows a third of. It is
-// the page's largest image, so it loads straight away with high priority.
+// Each slide is one project: two photographs from it side by side (its cover and the first of its
+// gallery), cropped square from the middle so little of either is lost. When the slide changes
+// they fade in one after the other, and each slowly zooms out from close up while it shows. On a
+// phone only the first photograph of a slide shows, across the whole width, and the second is
+// never downloaded.
 //
-// Use only as the first element inside <main>, with <BaseLayout overHero>:
-// the header floats over it and turns solid as it scrolls away.
-// The page also preloads the AVIF sources (homeHeroSources in src/lib/hero-photo.ts), so the
-// photograph does not wait behind the fonts.
-import Button from '../Button.astro';
+// The first photograph of the first slide is the page's largest image: it loads straight away
+// with high priority and the page preloads its AVIF sources. Every other photograph is lazy.
+//
+// Without JavaScript, or with reduced motion, the first slide stays. The script crossfades to the
+// next every few seconds, stops while the tab is hidden, and shows a small pause button, since
+// anything that moves on its own for more than five seconds must be stoppable.
 import type { Project } from '../../lib/content';
-import { HOME_HERO_SIZES, homeHeroFallback, homeHeroSources } from '../../lib/hero-photo';
-import { PROJECT_TRANSITION_CLASS, projectTransitionName } from '../../lib/motion';
-import { contactLink, site } from '../../lib/site';
+import { PANEL_LAYOUTS, heroPanelFallback, heroPanelSources } from '../../lib/hero-photo';
+import { HERO_PANELS } from '../../lib/home';
 
 interface Props {
-  project: Project | null;
+  projects: Project[];
 }
 
-const { project } = Astro.props;
+const { projects } = Astro.props;
 
-const photo = project && {
-  alt: project.data.coverAlt,
-  // Shared with the project page's cover, so the photograph moves there on navigation.
-  transition: `view-transition-name: ${projectTransitionName(project.id)}; view-transition-class: ${PROJECT_TRANSITION_CLASS}`,
-  sources: await homeHeroSources(project.data.cover),
-  fallback: await homeHeroFallback(project.data.cover),
-};
+const slides = await Promise.all(
+  projects.map(async (project) => {
+    const photos = [
+      { src: project.data.cover, alt: project.data.coverAlt },
+      ...(project.data.gallery ?? []),
+    ].slice(0, HERO_PANELS);
+    return {
+      id: project.id,
+      panels: await Promise.all(
+        photos.map(async (photo) => ({
+          alt: photo.alt,
+          sources: await heroPanelSources(photo.src, HERO_PANELS),
+          fallback: await heroPanelFallback(photo.src, HERO_PANELS),
+        })),
+      ),
+    };
+  }),
+);
 ---
 
-<section class:list={['hero', { 'no-photo': !photo }]} aria-labelledby="hero-heading">
-  {photo && (
-    <picture class="hero-photo" style={photo.transition}>
-      {photo.sources.map((source) => (
-        <source
-          media={source.media}
-          type={source.type}
-          srcset={source.srcset}
-          sizes={source.sizes}
-        />
-      ))}
-      <img
-        src={photo.fallback.src}
-        srcset={photo.fallback.srcSet.attribute}
-        sizes={HOME_HERO_SIZES}
-        width={photo.fallback.attributes.width}
-        height={photo.fallback.attributes.height}
-        alt={photo.alt}
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
-      />
-    </picture>
-  )}
-  <div class="hero-body">
-    <div class="container hero-inner">
-      <div class="hero-heading">
-        <p class="label">{site.tagline}</p>
-        <h1 id="hero-heading">Custom homes and renovations in {site.serviceArea}</h1>
-      </div>
-      <div class="hero-intro">
-        <p class="lede">
-          Led by principals with more than 30 years of experience, from the first meeting to the
-          handover.
-        </p>
-        <p class="action">
-          <Button href={contactLink.href} inverse>
-            {contactLink.label}
-          </Button>
-        </p>
-      </div>
-      {project && (
-        <p class="credit">
-          <span class="label">Pictured</span>
-          <a href={`/portfolio/${project.id}/`}>{project.data.title}</a>
-          {project.data.location.trim() && `, ${project.data.location.trim()}`}
-        </p>
-      )}
+<section
+  class:list={['hero', { 'no-photo': slides.length === 0 }]}
+  aria-roledescription="slideshow"
+  aria-label="Homes we have built"
+  data-slideshow
+>
+  {slides.map((slide, index) => (
+    <div
+      class:list={['slide', `panels-${HERO_PANELS}`, { 'is-current': index === 0 }]}
+      aria-hidden={index === 0 ? undefined : 'true'}
+      data-slide
+    >
+      {slide.panels.map((panel, position) => {
+        const first = index === 0 && position === 0;
+        return (
+          <picture class="panel">
+            {panel.sources.map((source) => (
+              <source type={source.type} srcset={source.srcset} sizes={source.sizes} />
+            ))}
+            <img
+              src={panel.fallback.src}
+              srcset={panel.fallback.srcSet.attribute}
+              sizes={PANEL_LAYOUTS[HERO_PANELS].sizes}
+              width={panel.fallback.attributes.width}
+              height={panel.fallback.attributes.height}
+              alt={panel.alt}
+              loading={first ? 'eager' : 'lazy'}
+              fetchpriority={first ? 'high' : 'low'}
+              decoding="async"
+            />
+          </picture>
+        );
+      })}
     </div>
-  </div>
+  ))}
+  {slides.length > 1 && (
+    <button
+      class="pause"
+      type="button"
+      aria-label="Pause slideshow"
+      aria-pressed="false"
+      hidden
+      data-pause
+    >
+      <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <rect x="4" y="3" width="3" height="10" rx="0.5" />
+        <rect x="9" y="3" width="3" height="10" rx="0.5" />
+      </svg>
+      <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M5 3.2v9.6a.5.5 0 0 0 .76.43l7.6-4.8a.5.5 0 0 0 0-.86l-7.6-4.8A.5.5 0 0 0 5 3.2z" />
+      </svg>
+    </button>
+  )}
+  <!-- Inside the section, so it is not a section of <main> of its own. -->
+  <script>
+    const INTERVAL = 7000;
+
+    for (const show of document.querySelectorAll<HTMLElement>('[data-slideshow]')) {
+      const slides = [...show.querySelectorAll<HTMLElement>('[data-slide]')];
+      const pause = show.querySelector<HTMLButtonElement>('[data-pause]');
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (slides.length < 2 || !pause || still.matches) continue;
+
+      let current = 0;
+      let paused = false;
+      let timer: number | undefined;
+
+      const showSlide = (next: number) => {
+        slides[current].classList.remove('is-current');
+        slides[current].setAttribute('aria-hidden', 'true');
+        current = next % slides.length;
+        slides[current].classList.add('is-current');
+        slides[current].removeAttribute('aria-hidden');
+      };
+      const stop = () => window.clearInterval(timer);
+      const start = () => {
+        stop();
+        if (!paused && !document.hidden) {
+          timer = window.setInterval(() => showSlide(current + 1), INTERVAL);
+        }
+      };
+
+      pause.hidden = false;
+      pause.addEventListener('click', () => {
+        paused = !paused;
+        pause.setAttribute('aria-pressed', String(paused));
+        pause.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+        start();
+      });
+      document.addEventListener('visibilitychange', start);
+      start();
+    }
+  </script>
 </section>
 
 <style>
   .hero {
     position: relative;
-    display: grid;
-    grid-template-rows: 1fr auto;
-    /* Leaves a sliver of the next section in view, so the page reads as one that scrolls. */
-    min-height: calc(100vh - var(--space-7));
-    min-height: calc(100svh - var(--space-7));
+    /* The rest of the first screen under the header, less a sliver of the next section, so the
+       page reads as one that scrolls. */
+    min-height: calc(100vh - var(--header-height) - var(--space-7));
+    min-height: calc(100svh - var(--header-height) - var(--space-7));
     background: var(--color-surface-strong);
-    color: var(--color-text-on-strong);
     overflow: hidden;
   }
 
-  .hero-photo,
-  .hero-photo img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+  .no-photo {
+    min-height: var(--space-9);
   }
 
-  .hero-photo img {
+  /* The photographs of a slide, split by thin lines of the navy behind them: one fills the
+     frame, two stand side by side, four make a two-by-two grid. */
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .panels-2,
+  .panels-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panels-4 {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel,
+  .panel img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .panel img {
     object-fit: cover;
   }
 
-  .hero-body {
-    position: relative;
-    grid-row: 2;
-    padding-block: var(--space-7) var(--space-6);
+  /* A slide that is not showing keeps its photographs hidden, so the one behind shows through
+     while the new one fades in, panel by panel. */
+  .panel {
+    opacity: 0;
+    transition: opacity var(--duration-slideshow) var(--ease-out);
   }
 
-  /*
-   * Scrim: navy at --hero-scrim-strength behind the whole text block, fading out above it. The
-   * photograph is not under our control, so the strength is set for the worst case, a white
-   * photograph, and tests/unit/header.test.ts keeps white text on it at 4.5:1.
-   */
-  .hero-body::before {
-    content: '';
+  .is-current .panel {
+    opacity: 1;
+  }
+
+  .is-current .panel:nth-child(2) {
+    transition-delay: var(--slideshow-stagger);
+  }
+
+  .is-current .panel:nth-child(3) {
+    transition-delay: calc(var(--slideshow-stagger) * 2);
+  }
+
+  .is-current .panel:nth-child(4) {
+    transition-delay: calc(var(--slideshow-stagger) * 3);
+  }
+
+  .is-current {
+    z-index: 1;
+  }
+
+  /* Each photograph starts zoomed in and slowly pulls back to its full frame while the slide is
+     in view, as a camera easing away. */
+  @media (prefers-reduced-motion: no-preference) {
+    .is-current .panel img {
+      animation: panel-pull-back var(--duration-slide-drift) var(--ease-out) both;
+    }
+  }
+
+  @keyframes panel-pull-back {
+    from {
+      transform: scale(var(--slide-drift-scale));
+    }
+
+    to {
+      transform: scale(1);
+    }
+  }
+
+  .pause {
     position: absolute;
-    inset: calc(-1 * var(--space-9)) 0 0;
-    background: linear-gradient(
-      to top,
-      color-mix(in srgb, var(--color-navy-950) var(--hero-scrim-strength), transparent)
-        calc(100% - var(--space-9)),
-      transparent
-    );
-  }
-
-  .no-photo {
-    min-height: 0;
-  }
-
-  .no-photo .hero-body {
-    padding-block: calc(var(--header-height) + var(--space-9)) var(--space-9);
-  }
-
-  .no-photo .hero-body::before {
-    content: none;
-  }
-
-  /* Headline on the left, the introduction and the button beside it, and the credit as a
-     ruled caption line across the bottom, as under a magazine photograph. */
-  .hero-inner {
-    position: relative;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 2;
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    align-items: end;
-    gap: var(--space-6) var(--space-8);
-  }
-
-  .hero-heading .label {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-  }
-
-  /* The same short lead-in rule as SectionHeading, so the page speaks with one voice. */
-  .hero-heading .label::before {
-    content: '';
+    place-items: center;
     width: var(--space-6);
-    border-top: 1px solid currentColor;
+    height: var(--space-6);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-navy-950) var(--hero-scrim-strength), transparent);
+    color: var(--color-text-on-strong);
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity var(--duration-fast) var(--ease-out);
   }
 
-  .hero h1 {
-    max-width: 19ch;
-    margin-top: var(--space-5);
-    color: inherit;
-    font-size: var(--text-3xl);
+  /* The button is shown by the script; until then (and without it) it stays out of sight. */
+  .pause[hidden] {
+    display: none;
   }
 
-  .hero-intro {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-5);
-    padding-bottom: var(--space-2);
+  .pause:hover,
+  .pause:focus-visible {
+    opacity: 1;
   }
 
-  .lede {
-    max-width: 34ch;
-    font-size: var(--text-lg);
-    line-height: var(--leading-snug);
+  .pause:focus-visible {
+    outline-color: var(--color-text-on-strong);
   }
 
-  .credit {
-    grid-column: 1 / -1;
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-border-on-photo);
-    font-size: var(--text-sm);
-    line-height: var(--leading-snug);
+  .pause svg {
+    width: 50%;
+    height: 50%;
+    fill: currentColor;
   }
 
-  .credit .label {
-    margin-right: var(--space-4);
+  .pause .icon-play,
+  .pause[aria-pressed='true'] .icon-pause {
+    display: none;
   }
 
-  .credit a {
-    color: inherit;
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-ocean-300);
-    text-decoration-thickness: 1px;
-    text-underline-offset: var(--underline-offset);
-    transition: text-decoration-color var(--duration-fast) var(--ease-out);
+  .pause[aria-pressed='true'] .icon-play {
+    display: block;
   }
 
-  .credit a:hover {
-    text-decoration-color: currentColor;
-  }
-
-  .credit a:focus-visible {
-    outline-color: currentColor;
-  }
-
+  /* Phones: one photograph per slide, across the whole width. */
   @media (max-width: 800px) {
-    .hero-body {
-      padding-block: var(--space-7) var(--space-6);
-    }
-
-    .no-photo .hero-body {
-      padding-block: calc(var(--header-height) + var(--space-8)) var(--space-8);
-    }
-
-    .hero-inner {
+    .slide {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-5);
-    }
-  }
-
-  /* Phones: the tagline wraps, so it loses the lead-in rule. */
-  @media (max-width: 520px) {
-    .hero-heading .label::before {
-      content: none;
+      grid-template-rows: minmax(0, 1fr);
     }
 
-    .hero h1 {
-      margin-top: var(--space-4);
-    }
-
-    .hero-intro {
-      gap: var(--space-4);
+    .panel:not(:first-child) {
+      display: none;
     }
   }
 </style>

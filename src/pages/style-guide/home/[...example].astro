@@ -2,20 +2,21 @@
 // Style guide: the home page's sections filled with made-up content, so the
 // cases the real content does not have yet can be checked.
 //
-//   /style-guide/home/       four featured projects (one with a long title,
-//                            one with no location), three services, three
-//                            stages, the design partner and three
-//                            testimonials, one of them naming a project
-//   /style-guide/home/one/   one featured project (the hero only) and a
-//                            single testimonial
+//   /style-guide/home/       a four-photograph slideshow (one portrait
+//                            cover), three services, three stages, the
+//                            design partner and three testimonials, one
+//                            of them naming a project
+//   /style-guide/home/one/   a single photograph (no slideshow controls) and
+//                            a single testimonial
 //   /style-guide/home/none/  every collection empty and no design partner:
-//                            the navy hero and the contact band only
+//                            the navy hero, the introduction and the
+//                            contact band only
 //
 // Development and preview builds only, like the main style guide page.
 import placeholderTall from '../../../assets/placeholders/placeholder-tall.jpg';
 import ContactBand from '../../../components/home/ContactBand.astro';
-import FeaturedProjects from '../../../components/home/FeaturedProjects.astro';
 import HomeHero from '../../../components/home/HomeHero.astro';
+import HomeIntro from '../../../components/home/HomeIntro.astro';
 import HomePartner from '../../../components/home/HomePartner.astro';
 import HomeProcess from '../../../components/home/HomeProcess.astro';
 import HomeServices from '../../../components/home/HomeServices.astro';
@@ -23,7 +24,7 @@ import HomeTestimonials from '../../../components/home/HomeTestimonials.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import type { Project } from '../../../lib/content';
 import { exampleDesignPartner, exampleProject } from '../../../lib/examples';
-import { splitFeatured, type HomeQuote, type HomeService, type HomeStep } from '../../../lib/home';
+import { type HomeQuote, type HomeService, type HomeStep } from '../../../lib/home';
 import { launched } from '../../../lib/site';
 
 const lead = exampleProject('example-riverfront-residence', {
@@ -101,13 +102,14 @@ export function getStaticPaths() {
   if (launched) return [];
   return [
     { params: { example: undefined }, props: { name: 'every section filled', count: 4 } },
-    { params: { example: 'one' }, props: { name: 'one featured project', count: 1 } },
+    { params: { example: 'one' }, props: { name: 'one photograph', count: 1 } },
     { params: { example: 'none' }, props: { name: 'nothing to show', count: 0 } },
   ];
 }
 
 const { name, count } = Astro.props;
-const { lead: heroProject, rest } = splitFeatured(four.slice(0, count));
+// The made-up projects are drafts, which heroSlides leaves out, so they are passed as they are.
+const slides = four.slice(0, count);
 const filled = count > 0;
 ---
 
@@ -115,10 +117,9 @@ const filled = count > 0;
   title={`Style guide: home page, ${name}`}
   description="The home page's sections filled with made-up content, for checking changes during development."
   noindex
-  overHero
 >
-  <HomeHero project={heroProject} />
-  <FeaturedProjects projects={rest} />
+  <HomeHero projects={slides} />
+  <HomeIntro />
   <HomeServices services={filled ? full.services : []} />
   <HomeProcess steps={filled ? full.steps : []} />
   <HomePartner

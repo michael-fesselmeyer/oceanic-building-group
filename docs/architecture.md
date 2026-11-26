@@ -264,29 +264,16 @@ project's stats into the pairs `StatList` shows.
 [`SiteHeader`](../src/components/SiteHeader.astro) is the frame's one piece of behavior, all of it
 in CSS:
 
-- **Solid by default.** Pages without a photograph at the top keep a solid, sticky header.
-- **Over a hero.** A page opts in with `<BaseLayout overHero>`, and its first element inside
-  `<main>` must be the photograph section. The header then leaves the flow and floats over the
-  photograph with white text, a white contact button and a navy scrim behind the text
-  (`--header-scrim-strength`; a unit test keeps white text on the worst case, a white photograph,
-  at 4.5:1).
-- **Turning solid.** `BaseLayout` gives that first element a named view timeline (`--hero`) and
-  shares it with the header through `timeline-scope` on `<body>`. The header animates one
-  registered custom property, `--header-solid`, from 0 to 1 over the last header-height of
-  scrolling before the photograph ends; every color, the scrim and the blur derive from it. The
-  whole block sits behind `@supports (animation-timeline: --hero)`, and `--header-solid` is 1 by
-  default, so a browser without scroll-driven animations gets the solid header from the start.
-  With reduced motion the change is a single step instead of a fade.
+- **Solid everywhere.** The header is a sticky white bar on every page, with the full logo small
+  at its left, so the logo always sits on white.
 - **Menu below 1100px.** The navigation is a `popover`: it opens, and closes on Escape or an
-  outside tap, with no JavaScript. Opening it makes the bar solid (`:has(:popover-open)`) so the
-  bar and the sheet read as one piece over a photograph. It takes over at 1100px because the
-  wordmark, the five links and the contact button need about 960px in one line; a browser test
+  outside tap, with no JavaScript. It takes over at 1100px because the
+  logo, the five links and the contact button need about 960px in one line; a browser test
   checks widths from 801px to 1280px for wrapping and sideways scroll.
 - **Without popover.** Every menu rule sits behind `@supports selector(:popover-open)`. A browser
   without popover (Safari before 17) shows no Menu button, which could not open anything there:
-  the links wrap under the wordmark and the header scrolls with the page. A browser test removes
-  the attribute and those rules to check it. The header also declares `--header-solid: 1`
-  directly, so a browser without `@property` still gets the solid colors.
+  the links wrap under the logo and the header scrolls with the page. A browser test removes
+  the attribute and those rules to check it.
 - **Current page.** [`currentState`](../src/lib/nav.ts) compares paths with a trailing slash: the
   exact page gets `aria-current="page"` and a section link gets `aria-current="true"` (Portfolio
   while viewing a project). The home link matches only the home page. The marker is a thicker
@@ -304,9 +291,9 @@ project with four progress updates written out of order, one of them without a p
 gets no build story. `/style-guide/interior-design/` shows the interior design page with a made-up partner,
 credited projects, testimonials and a long biography, and `/style-guide/interior-design/no-partner/`
 shows it with no partner set. `/style-guide/home/` shows every home page section filled with
-made-up content (four featured projects, one with a long title and one with no location, and three
-testimonials), `/style-guide/home/one/` one featured project and one testimonial, and
-`/style-guide/home/none/` the page with every collection empty and no design partner. The main
+made-up content (a four-photograph slideshow with one portrait cover, and three testimonials),
+`/style-guide/home/one/` a single photograph and one testimonial, and `/style-guide/home/none/`
+the page with every collection empty and no design partner. The main
 style guide page shows the team list with a portrait, a licensee and a long name. Their made-up
 data is in
 [`src/lib/examples.ts`](../src/lib/examples.ts). These pages exist
@@ -316,33 +303,36 @@ in development and preview builds only: their `getStaticPaths` return no pages w
 ## Home page
 
 [`src/pages/index.astro`](../src/pages/index.astro) reads the content and composes the sections
-in order: hero, featured projects, services, process, design partner, testimonials and the contact
+in order: slideshow, introduction, services, process, design partner, testimonials and the contact
 band. Each section is a component in `src/components/home/` that takes plain data (the shapes are
 in [`src/lib/home.ts`](../src/lib/home.ts)), so the style guide can feed it made-up content. Every
-section but the hero and the contact band renders nothing when it has nothing to show.
+section but the slideshow, the introduction and the contact band renders nothing when it has
+nothing to show. The home page lists no individual projects, at the owner's request: the
+photographs and the links lead to the portfolio.
 
-- **Hero photograph.** The first featured project (lowest `order`) supplies the photograph, and a
-  caption line under the text names it and links to its page. `splitFeatured()` in
-  [`src/lib/home.ts`](../src/lib/home.ts) makes the split, so that project is not shown again in
-  the list below.
-- **Art direction.** [`HomeHero`](../src/components/home/HomeHero.astro) builds its own
-  `<picture>` with `getImage()`: a landscape screen gets the cover as it is (960 to 2400px wide)
-  and a portrait screen gets a 3:4 crop from its middle (480 to 1200px), each in AVIF and WebP
-  with a JPEG fallback. A phone therefore downloads a file it shows nearly whole. The crop is
-  centered; a cover whose subject is far off-center will need a focal point field in the schema.
-- **Loading.** The hero image is `loading="eager"` with `fetchpriority="high"`, as the page's
-  largest paint. Every other image on the page is lazy.
-- **Text over the photograph.** White text sits on a navy scrim at `--hero-scrim-strength` behind
-  the whole text block, fading out above it. A unit test keeps white text at 4.5:1 over the worst
-  case, a white photograph.
-- **Nothing featured.** The hero becomes a navy band with the same text and button, and the
-  featured section is not rendered. This is also what the Lighthouse job measures, because it
-  builds the launched site, where today's draft projects are hidden.
-- **Featured layout.** [`FeaturedProjects`](../src/components/home/FeaturedProjects.astro) repeats
-  a pattern of three `ProjectCard`s on a 12-column grid: a large landscape cover (7 columns), a
-  portrait one set lower on the right (4 columns, spanning two rows) and a medium landscape one
-  under the first (5 columns). A single card is shown large on its own. At 800px the pattern
-  becomes two columns, and at 520px one, with the portrait card inset.
+- **Slideshow.** [`HomeHero`](../src/components/home/HomeHero.astro) fills the rest of the
+  first screen under the header with up to six published projects, featured ones first
+  (`heroSlides()` in [`src/lib/home.ts`](../src/lib/home.ts)), with nothing written over them. Each
+  slide is one project: two photographs from it side by side (the cover and the first of the
+  gallery). A small script moves to the next slide every seven seconds; its two photographs fade
+  in one after the other (`--duration-slideshow`, `--slideshow-stagger`), and each slowly zooms
+  out from close up while it shows (`--slide-drift-scale`). The script stops while the tab is
+  hidden and shows a small round pause button, since motion that lasts more than five seconds must be stoppable. Without JavaScript, or with reduced
+  motion, the first slide stays and there is no button. Slides not in view are `aria-hidden`.
+- **Crops.** Each photograph is a square crop from its middle, built with `getImage()`
+  (`heroPanelSources()` in [`src/lib/hero-photo.ts`](../src/lib/hero-photo.ts)), 480 to 1440px
+  wide in AVIF and WebP with a JPEG fallback, sized as half the screen. On a phone only the first
+  photograph of each slide shows, across the whole width, and the second is never downloaded.
+- **Loading.** The first photograph of the first slide is `loading="eager"` with
+  `fetchpriority="high"`, as the page's largest paint, and the page preloads its AVIF sources.
+  Every other photograph is lazy at low priority, and so is every other image on the page.
+- **Header and logo.** The header is a solid white bar on every page, with the full logo small at
+  its left (`--logo-height`), so the logo always sits on white rather than on a photograph.
+- **Introduction.** [`HomeIntro`](../src/components/home/HomeIntro.astro), just below the
+  slideshow, holds the page's headline, one line about the company, the call to action, a link to
+  the portfolio, and a ruled row of links to the portfolio's categories.
+- **Nothing published.** The slideshow becomes a short navy band under the header, and the
+  introduction carries the page as before.
 - **Services.** [`HomeServices`](../src/components/home/HomeServices.astro) lists the `services`
   collection as a numbered, ruled index beside a short introduction that stays in view on wide
   screens. Each title links to its page and the whole row is clickable.

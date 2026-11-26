@@ -1,21 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-// The home page in CI is built without PUBLIC_SITE_LAUNCHED, so the draft projects are present
-// and four of them are featured. The cases the real content does not have (nothing featured, a
-// single featured project, testimonials, empty collections) are checked on the style guide's
-// copies of the same sections.
+// The home page opens on a slideshow of the published projects' covers. The cases the real
+// content does not have (a single photograph, testimonials, empty collections) are checked on
+// the style guide's copies of the same sections.
 
-const projectLink = /^\/portfolio\/[^/]+\/$/;
-
-/** The header's background alpha (0 to 255), whatever color notation CSS returns. */
-const headerAlpha = (page: Page) =>
-  page.locator('.site-header').evaluate((el) => {
-    const context = document.createElement('canvas').getContext('2d')!;
-    context.fillStyle = getComputedStyle(el).backgroundColor;
-    context.fillRect(0, 0, 1, 1);
-    return context.getImageData(0, 0, 1, 1).data[3];
-  });
+const SLIDE_INTERVAL = 7000;
 
 test.describe('home page', () => {
   test.beforeEach(async ({ page }) => {
@@ -27,57 +17,81 @@ test.describe('home page', () => {
     await expect(page).toHaveTitle(/Oceanic Building Group/);
   });
 
-  test('opens with the hero: headline, one call to action and the photograph', async ({ page }) => {
+  test('opens with a slideshow of finished homes, with nothing written over it', async ({
+    page,
+  }) => {
     const hero = page.locator('main > :first-child');
     await expect(hero).toHaveClass(/hero/);
-    await expect(hero.getByRole('heading', { level: 1 })).toContainText('Jupiter');
-    await expect(hero.getByRole('link', { name: 'Start a Project' })).toHaveAttribute(
-      'href',
-      '/contact/',
-    );
-    await expect(hero.locator('.button')).toHaveCount(1);
+    await expect(hero.getByRole('heading')).toHaveCount(0);
+    await expect(hero.getByRole('link')).toHaveCount(0);
 
-    const photo = hero.locator('.hero-photo img');
-    await expect(photo).toHaveAttribute('loading', 'eager');
-    await expect(photo).toHaveAttribute('fetchpriority', 'high');
-    await expect(photo).toHaveAttribute('alt', /\S{10,}/);
+    const slides = hero.locator('[data-slide]');
+    expect(await slides.count()).toBeGreaterThan(1);
+
+    const panels = await slides.evaluateAll((items) =>
+      items.map((item) => item.querySelectorAll('img').length),
+    );
+    panels.forEach((count) => expect(count).toBeGreaterThanOrEqual(1));
+    panels.forEach((count) => expect(count).toBeLessThanOrEqual(2));
+
+    const first = slides.first().locator('img').first();
+    await expect(first).toHaveAttribute('loading', 'eager');
+    await expect(first).toHaveAttribute('fetchpriority', 'high');
+    const alts = await hero
+      .locator('[data-slide] img')
+      .evaluateAll((images) => images.map((img) => img.getAttribute('alt') ?? ''));
+    alts.forEach((alt) => expect(alt.trim().length).toBeGreaterThanOrEqual(10));
+    for (const slide of (await slides.all()).slice(1)) {
+      await expect(slide).toHaveAttribute('aria-hidden', 'true');
+    }
+    const lazy = await hero
+      .locator('[data-slide] img')
+      .evaluateAll((images) => images.slice(1).map((img) => img.getAttribute('loading')));
+    lazy.forEach((value) => expect(value).toBe('lazy'));
   });
 
-  test('serves a crop that suits the screen', async ({ page }, testInfo) => {
-    const photo = page.locator('.hero-photo img');
+  test('serves square crops of the photographs', async ({ page }) => {
+    const photo = page.locator('.hero [data-slide] img').first();
+    await expect(photo).toHaveJSProperty('complete', true);
     // decode() settles once the chosen source is loaded, so its own size can be read.
     const shape = await photo.evaluate(async (img: HTMLImageElement) => {
       await img.decode();
       return img.naturalWidth / img.naturalHeight;
     });
-    if (testInfo.project.use.isMobile) expect(shape).toBeLessThan(1);
-    else expect(shape).toBeGreaterThan(1);
+    // Every panel is a square crop: half the screen wide on a computer, the full width of a phone.
+    expect(shape).toBeCloseTo(1, 1);
   });
 
-  test('links every featured project to its page once', async ({ page }) => {
-    const credit = page.locator('.hero .credit').getByRole('link');
-    await expect(credit).toHaveAttribute('href', projectLink);
-
-    const cards = page.locator('[data-featured-project]');
-    expect(await cards.count()).toBeGreaterThan(0);
-    const hrefs = [await credit.getAttribute('href')];
-    for (const card of await cards.all()) {
-      await expect(card.getByRole('link')).toHaveCount(1);
-      hrefs.push(await card.getByRole('link').getAttribute('href'));
-    }
-    hrefs.forEach((href) => expect(href).toMatch(projectLink));
-    expect(new Set(hrefs).size).toBe(hrefs.length);
-
-    for (const href of hrefs) {
+  test('puts the headline, the call to action and links into the work below it', async ({
+    page,
+  }) => {
+    const intro = page.locator('main > :nth-child(2)');
+    await expect(intro.getByRole('heading', { level: 1 })).toContainText('Jupiter');
+    await expect(intro.getByRole('link', { name: 'Start a Project' })).toHaveAttribute(
+      'href',
+      '/contact/',
+    );
+    await expect(intro.getByRole('link', { name: 'See our projects' })).toHaveAttribute(
+      'href',
+      '/portfolio/',
+    );
+    const work = intro.getByRole('navigation', { name: 'Our work' }).getByRole('link');
+    expect(await work.count()).toBeGreaterThan(1);
+    for (const href of await work.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('href')),
+    )) {
+      expect(href).toMatch(/^\/portfolio\//);
       expect((await page.request.get(href!)).status()).toBe(200);
     }
   });
 
-  test('lays out the featured projects in varied sizes', async ({ page }) => {
-    const widths = await page
-      .locator('[data-featured-project]')
-      .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().width)));
-    expect(new Set(widths).size).toBeGreaterThan(1);
+  test('lists no individual projects on the page', async ({ page }) => {
+    const projectLinks = await page
+      .locator('main a[href^="/portfolio/"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    projectLinks.forEach((href) =>
+      expect(href).toMatch(/^\/portfolio\/(custom-homes\/|renovations\/|commercial\/)?$/),
+    );
   });
 
   test('loads every image below the hero lazily', async ({ page }) => {
@@ -86,16 +100,7 @@ test.describe('home page', () => {
       .evaluateAll((images) =>
         images.filter((img) => !img.closest('.hero')).map((img) => img.getAttribute('loading')),
       );
-    expect(loading.length).toBeGreaterThan(0);
     loading.forEach((value) => expect(value).toBe('lazy'));
-  });
-
-  test('keeps the header transparent over the hero', async ({ page }) => {
-    test.skip(
-      !(await page.evaluate(() => CSS.supports('animation-timeline', '--hero'))),
-      'needs scroll-driven animations',
-    );
-    await expect.poll(() => headerAlpha(page)).toBe(0);
   });
 
   test('lists every service line, each linking to its page', async ({ page }) => {
@@ -185,15 +190,16 @@ test.describe('home page', () => {
 });
 
 test.describe('home page sections with other content', () => {
-  test('with nothing to show: the navy hero and the contact band only', async ({ page }) => {
+  test('with nothing to show: the navy hero, the introduction and the contact band only', async ({
+    page,
+  }) => {
     await page.goto('/style-guide/home/none/');
     const hero = page.locator('main > :first-child');
     await expect(hero).toHaveClass(/no-photo/);
-    await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(hero.getByRole('link', { name: 'Start a Project' })).toBeVisible();
-    await expect(hero.locator('img, .credit')).toHaveCount(0);
+    await expect(hero.locator('img, button')).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Start a Project' }).first()).toBeVisible();
     for (const section of [
-      '.featured',
       '.home-services',
       '.home-process',
       '.home-partner',
@@ -201,21 +207,15 @@ test.describe('home page sections with other content', () => {
     ]) {
       await expect(page.locator(section)).toHaveCount(0);
     }
-    await expect(page.locator('main > *')).toHaveCount(2);
+    await expect(page.locator('main > *')).toHaveCount(3);
     await expect(page.locator('main > :last-child')).toHaveClass(/contact-band/);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 
-  test('with one featured project: the hero credits it and the list is left out', async ({
-    page,
-  }) => {
+  test('with one photograph: no slideshow controls', async ({ page }) => {
     await page.goto('/style-guide/home/one/');
-    await expect(page.locator('.hero-photo img')).toHaveCount(1);
-    await expect(page.locator('.hero .credit').getByRole('link')).toHaveAttribute(
-      'href',
-      projectLink,
-    );
-    await expect(page.locator('.featured')).toHaveCount(0);
+    await expect(page.locator('.hero [data-slide]')).toHaveCount(1);
+    await expect(page.locator('.hero [data-pause]')).toHaveCount(0);
   });
 
   test('with one testimonial: a single large quote', async ({ page }) => {
@@ -237,14 +237,52 @@ test.describe('home page sections with other content', () => {
     );
   });
 
-  test('with a long title and no location: the cards still fit', async ({ page }) => {
+  test('with every section filled: nothing overflows and no accessibility issues', async ({
+    page,
+  }) => {
     await page.goto('/style-guide/home/');
-    await expect(page.locator('[data-featured-project]')).toHaveCount(3);
-    await expect(page.getByRole('link', { name: /Deliberately Long Title/ })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});
+
+test.describe('home slideshow', () => {
+  test('moves to the next photograph on its own, and stops when paused', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/');
+    const slides = page.locator('.hero [data-slide]');
+    const current = () =>
+      slides.evaluateAll((items) =>
+        items.findIndex((item) => item.classList.contains('is-current')),
+      );
+    expect(await current()).toBe(0);
+
+    await page.clock.runFor(SLIDE_INTERVAL + 100);
+    expect(await current()).toBe(1);
+    await expect(slides.nth(1)).not.toHaveAttribute('aria-hidden', /.+/);
+    await expect(slides.first()).toHaveAttribute('aria-hidden', 'true');
+
+    const pause = page.getByRole('button', { name: 'Pause slideshow' });
+    await pause.click();
+    await expect(page.getByRole('button', { name: 'Play slideshow' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.clock.runFor(SLIDE_INTERVAL * 3);
+    expect(await current()).toBe(1);
+  });
+
+  test('stays on the first photograph, with no controls, when motion is reduced', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.install();
+    await page.goto('/');
+    await page.clock.runFor(SLIDE_INTERVAL * 2);
+    await expect(page.locator('.hero [data-slide]').first()).toHaveClass(/is-current/);
+    await expect(page.locator('.hero [data-pause]')).toBeHidden();
   });
 });

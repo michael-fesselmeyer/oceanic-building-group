@@ -163,10 +163,10 @@ the `cover` and `gallery` lines to paste. Until it is merged, ask the assistant 
 
 ### Feature a project on the home page
 
-Set `featured: true` in the project's file. The featured project with the lowest `order` number
-becomes the large photograph at the top of the home page; the others follow in the "Selected work"
-section. Lower `order` numbers also come first in the portfolio, so leave gaps (10, 20, 30) to make
-room for later projects.
+Set `featured: true` in the project's file. The home page opens on a slideshow of up to six
+project covers: featured projects come first, then the others, each group in `order`. Lower
+`order` numbers also come first in the portfolio, so leave gaps (10, 20, 30) to make room for later
+projects. The home page does not list projects by name; visitors reach them through the portfolio.
 
 ### Publish or hide anything
 

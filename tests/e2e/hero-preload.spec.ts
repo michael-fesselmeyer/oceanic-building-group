@@ -3,8 +3,8 @@ import { expect, type Page, test } from '@playwright/test';
 // A page that opens with a photograph preloads that photograph's AVIF sources ahead of the font
 // preloads, so the photograph is not kept waiting behind the fonts. The preloads must ask for
 // exactly the files the page's <source> elements ask for, or the browser downloads the
-// photograph twice. The browser tests run on a build with the draft projects, so the home page
-// opens with a featured project's photograph.
+// photograph twice. The home page's slideshow opens with the first published project's
+// cover.
 
 const projectLink = /^\/portfolio\/[^/]+\/$/;
 

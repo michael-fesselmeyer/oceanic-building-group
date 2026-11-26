@@ -43,41 +43,52 @@ export async function coverPreload(cover: Source): Promise<ImagePreload> {
 }
 
 /**
- * The home hero, art directed: on wide screens the cover as it is; on screens taller than they
- * are wide, a 3:4 crop from its middle, so a phone downloads a file it shows nearly whole.
+ * How a home slideshow slide is laid out, by the number of photographs on it: the crop each
+ * photograph gets (width over height; `null` keeps the photograph as it is) and how wide it shows.
+ * One fills the screen; two stand side by side, each nearly square; four make a two-by-two grid of
+ * wide frames. On a phone only the first photograph of a slide shows, across the whole width.
  */
-const HOME_CROPS = [
-  { media: '(orientation: landscape)', widths: [960, 1440, 1920, 2400] },
-  { media: '(orientation: portrait)', widths: [480, 768, 1080, 1200], aspect: 3 / 4 },
-];
-export const HOME_HERO_SIZES = '100vw';
+export const PANEL_LAYOUTS = {
+  1: { aspect: null, sizes: '100vw' },
+  2: { aspect: 1, sizes: '(max-width: 800px) 100vw, 50vw' },
+  4: { aspect: 2, sizes: '(max-width: 800px) 100vw, 50vw' },
+} as const;
 
-/** The home hero's `<source>` list, landscape before portrait, AVIF before WebP in each. */
-export async function homeHeroSources(cover: Cover): Promise<PhotoSource[]> {
+export type PanelCount = keyof typeof PANEL_LAYOUTS;
+
+const PANEL_WIDTHS = [480, 720, 960, 1200, 1440, 1920, 2400];
+
+function panelCrop(photo: Cover, count: PanelCount) {
+  const aspect = PANEL_LAYOUTS[count].aspect;
+  if (aspect === null) return {};
+  return {
+    width: Math.round(Math.min(photo.width, photo.height * aspect)),
+    height: Math.round(Math.min(photo.height, photo.width / aspect)),
+    fit: 'cover' as const,
+    position: 'center',
+  };
+}
+
+/** A slideshow photograph's `<source>` list, AVIF before WebP. */
+export async function heroPanelSources(photo: Cover, count: PanelCount): Promise<PhotoSource[]> {
   return Promise.all(
-    HOME_CROPS.flatMap(({ media, widths, aspect }) =>
-      formats.map(async (format) => {
-        const crop = aspect
-          ? {
-              width: Math.round(cover.height * aspect),
-              height: cover.height,
-              fit: 'cover' as const,
-              position: 'center',
-            }
-          : {};
-        const image = await getImage({ src: cover, widths, format, ...crop });
-        return {
-          media,
-          type: `image/${format}` as const,
-          srcset: image.srcSet.attribute,
-          sizes: HOME_HERO_SIZES,
-        };
-      }),
-    ),
+    formats.map(async (format) => {
+      const image = await getImage({
+        src: photo,
+        widths: PANEL_WIDTHS,
+        format,
+        ...panelCrop(photo, count),
+      });
+      return {
+        type: `image/${format}` as const,
+        srcset: image.srcSet.attribute,
+        sizes: PANEL_LAYOUTS[count].sizes,
+      };
+    }),
   );
 }
 
-/** The home hero's fallback `<img>`: the landscape widths as JPEG. */
-export function homeHeroFallback(cover: Source) {
-  return getImage({ src: cover, widths: HOME_CROPS[0].widths, format: 'jpg' });
+/** A slideshow photograph's fallback `<img>`: the same crop as JPEG. */
+export function heroPanelFallback(photo: Cover, count: PanelCount) {
+  return getImage({ src: photo, widths: PANEL_WIDTHS, format: 'jpg', ...panelCrop(photo, count) });
 }
