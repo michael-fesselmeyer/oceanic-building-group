@@ -1,24 +1,36 @@
 ---
 # The interior design partner's introduction on /interior-design/. Keep one
 # file in this folder. Her name and website are set in src/lib/site.ts.
-summary: An interior designer based in New York City, known for warm, layered homes shaped around the people who live in them.
-seoDescription: Meet Ashley Manfred, the interior designer Oceanic Building Group works with on selected homes. Warm, layered, colorful rooms.
-basedIn: New York City
+summary: Oceanic Building Group's preferred interior designer, based in Tequesta, creating sophisticated, inviting spaces that reflect each client's personality and way of life.
+seoDescription: Meet Ashley Manfred, Oceanic Building Group's preferred interior designer in Tequesta. Timeless design, personalized interiors and close attention to detail.
+basedIn: Tequesta, Florida
 worksIn: # one place per line
+  - Florida
   - New York
   - Boston
   - Connecticut
   - New Jersey
-  - Florida
   - the Midwest
 draft: false
 ---
 
-Ashley Manfred designs homes that feel warm and lived in. Each one starts with the client: how
-they spend their days, what they already own and love, and what they want the rooms to feel like.
+Based in Tequesta, Florida, Ashley Manfred is an interior designer who creates sophisticated,
+inviting and thoughtfully curated spaces that reflect each client's personality and way of life.
+Her work blends timeless elegance with contemporary touches, bringing together custom furnishings,
+vintage pieces, rich textures and carefully chosen finishes.
 
-Her rooms are built up in layers. Vintage pieces sit beside custom upholstery, and color and
-pattern are used with confidence, from printed fabrics to papered walls.
+A graduate of the University of Michigan, Ashley began her career as a teacher in New York City
+before turning to interior design. Her portfolio spans Florida, New York, Boston, Connecticut, New
+Jersey and the Midwest, and covers both residential and commercial interiors.
 
-She studied at the University of Michigan and taught in New York City before turning to interior
-design. Today she works with clients across the Northeast, in Florida and in the Midwest.
+As Oceanic Building Group's preferred interior designer, Ashley has worked with our team on
+projects ranging from renovations to ground-up luxury custom homes. She works closely with our
+construction team and with homeowners throughout the build, so that architectural details,
+interior finishes, materials and furnishings come together as one cohesive, beautifully finished
+home.
+
+We believe exceptional homes come from a strong partnership between builder, designer and
+homeowner. Ashley shares our commitment to bringing each client's vision to life, in homes that are
+as comfortable and practical as they are beautiful.
+
+Her design philosophy: timeless design, personalized interiors and exceptional attention to detail.
