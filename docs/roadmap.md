@@ -119,7 +119,7 @@ checking the site and rolling back.
 - Stage-by-stage construction photographs for finished projects (three or more each), and
   before-and-after pairs, taken from the same spot, for renovations.
 - Commercial projects: at least three, with photographs and a short description.
-- Team biographies and portraits, and the brokerage for the real estate agent on the team.
+- Team portraits, and a biography for John Giantinoto (Mike and Kim Armato's are in).
 - Interior design partner: which projects to credit, photographs of shared projects, client quotes.
 - Client testimonials: three to five to start.
 - Typical timelines for the stages of the process page. Only construction has one so far (11 to
