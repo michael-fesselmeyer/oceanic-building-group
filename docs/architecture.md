@@ -305,9 +305,12 @@ nothing to show. The home page lists no individual projects, at the owner's requ
 photographs and the links lead to the portfolio.
 
 - **Slideshow.** [`HomeHero`](../src/components/home/HomeHero.astro) fills the rest of the
-  first screen under the header with up to six published projects, featured ones first
-  (`heroSlides()` in [`src/lib/home.ts`](../src/lib/home.ts)), with nothing written over them. Each
-  slide is one project's cover, filling the frame. A small script moves to the next slide every
+  first screen under the header, with nothing written over it. It opens with the newest
+  photographs, listed in
+  [`slideshow-photos.ts`](../src/components/home/slideshow-photos.ts) (homes whose project pages
+  are not written yet; their masters are in `src/assets/home-slideshow/`), then up to four
+  published projects, featured ones first (`heroSlides()` in
+  [`src/lib/home.ts`](../src/lib/home.ts)). Each slide is one photograph, filling the frame. A small script moves to the next slide every
   seven seconds with a crossfade (`--duration-slideshow`), and each photograph slowly zooms out
   from close up while it shows (`--slide-drift-scale`). The script stops while the tab is hidden
   and shows a small round pause button, since motion that lasts more than five seconds must be
@@ -322,7 +325,9 @@ photographs and the links lead to the portfolio.
   wide. On a phone only the first photograph of a slide shows.
 - **Loading.** The first photograph of the first slide is `loading="eager"` with
   `fetchpriority="high"`, as the page's largest paint, and the page preloads its AVIF sources.
-  Every other photograph is lazy at low priority, and so is every other image on the page.
+  Every other photograph is lazy at low priority, and so is every other image on the page. Only
+  three slides are laid out at a time (the one showing, the next and the one fading out); the
+  rest are `display: none`, so their photographs download only as their turn comes.
 - **Header and logo.** The header is a solid white bar on every page, with the full logo small at
   its left (`--logo-height`), so the logo always sits on white rather than on a photograph.
 - **Introduction.** [`HomeIntro`](../src/components/home/HomeIntro.astro), just below the

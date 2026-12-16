@@ -1,7 +1,12 @@
 // Shapes and helpers for the home page sections.
 
-/** How many projects the home page slideshow shows at most. */
-export const HERO_SLIDE_LIMIT = 6;
+import type { ImageMetadata } from 'astro';
+
+/**
+ * How many projects the home page slideshow shows at most, after the photographs that open it
+ * (src/components/home/slideshow-photos.ts).
+ */
+export const HERO_SLIDE_LIMIT = 4;
 
 /** How many photographs of a project each slide shows: 1, 2 or 4 (see PANEL_LAYOUTS). */
 export const HERO_PANELS = 1;
@@ -18,6 +23,26 @@ export function heroSlides<T extends { data: { featured?: boolean; draft?: boole
   const featured = published.filter((project) => project.data.featured);
   const others = published.filter((project) => !project.data.featured);
   return [...featured, ...others].slice(0, limit);
+}
+
+/** One slide of the home page slideshow: its photographs, the first shown first. */
+export interface HeroSlide {
+  id: string;
+  photos: { src: ImageMetadata; alt: string }[];
+}
+
+/** A project as a slide: its cover, then its gallery. */
+export function projectSlide(project: {
+  id: string;
+  data: { cover: ImageMetadata; coverAlt: string; gallery?: { src: ImageMetadata; alt: string }[] };
+}): HeroSlide {
+  return {
+    id: project.id,
+    photos: [
+      { src: project.data.cover, alt: project.data.coverAlt },
+      ...(project.data.gallery ?? []),
+    ],
+  };
 }
 
 /** A service line as the home page lists it. */

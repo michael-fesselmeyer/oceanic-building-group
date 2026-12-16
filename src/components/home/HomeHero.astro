@@ -3,39 +3,37 @@
 // with nothing written over the photographs. The headline and the call to action sit just below
 // it, in HomeIntro.
 //
-//   projects  The projects shown, in order (heroSlides in src/lib/home.ts). Without any, the
-//             hero is a short navy band, so the page still opens well when nothing is published.
+//   slides  The slides, in order (HeroSlide in src/lib/home.ts): the home page passes the
+//           photographs in slideshow-photos.ts, then up to HERO_SLIDE_LIMIT projects. Without
+//           any, the hero is a short navy band, so the page still opens well with nothing to show.
 //
-// Each slide is one project: HERO_PANELS photographs of it (src/lib/home.ts; the cover first, then
-// the gallery), laid out as PANEL_LAYOUTS in src/lib/hero-photo.ts describes. The site uses one,
+// Each slide shows HERO_PANELS of its photographs (src/lib/home.ts; for a project, the cover first,
+// then the gallery), laid out as PANEL_LAYOUTS in src/lib/hero-photo.ts describes. The site uses one,
 // filling the frame. When the slide changes its photographs fade in one after another, and each
 // slowly zooms out from close up while it shows. On a phone only the first photograph of a slide
 // shows, across the whole width, and the others are never downloaded.
 //
 // The first photograph of the first slide is the page's largest image: it loads straight away
-// with high priority and the page preloads its AVIF sources. Every other photograph is lazy.
+// with high priority and the page preloads its AVIF sources. Every other photograph is lazy, and
+// only three slides are ever laid out: the one showing, the next one (so its photographs load
+// before it fades in) and the one fading out. The others stay display: none, so their
+// photographs are not downloaded until their turn comes.
 //
 // Without JavaScript, or with reduced motion, the first slide stays. The script crossfades to the
 // next every few seconds, stops while the tab is hidden, and shows a small pause button, since
 // anything that moves on its own for more than five seconds must be stoppable.
-import type { Project } from '../../lib/content';
 import { PANEL_LAYOUTS, heroPanelFallback, heroPanelSources } from '../../lib/hero-photo';
-import { HERO_PANELS } from '../../lib/home';
+import { HERO_PANELS, type HeroSlide } from '../../lib/home';
 
 interface Props {
-  projects: Project[];
+  slides: HeroSlide[];
 }
 
-const { projects } = Astro.props;
-
 const slides = await Promise.all(
-  projects.map(async (project) => {
-    const photos = [
-      { src: project.data.cover, alt: project.data.coverAlt },
-      ...(project.data.gallery ?? []),
-    ].slice(0, HERO_PANELS);
+  Astro.props.slides.map(async (slide) => {
+    const photos = slide.photos.slice(0, HERO_PANELS);
     return {
-      id: project.id,
+      id: slide.id,
       panels: await Promise.all(
         photos.map(async (photo) => ({
           alt: photo.alt,
@@ -58,7 +56,7 @@ const slides = await Promise.all(
     <div
       class:list={['slide', `panels-${HERO_PANELS}`, { 'is-current': index === 0 }]}
       aria-hidden={index === 0 ? undefined : 'true'}
-      data-slide
+      data-slide={slide.id}
     >
       {slide.panels.map((panel, position) => {
         const first = index === 0 && position === 0;
@@ -115,12 +113,16 @@ const slides = await Promise.all(
       let paused = false;
       let timer: number | undefined;
 
+      // Lays out the slide after the current one, so its photographs load before it shows.
+      const prepare = () => slides[(current + 1) % slides.length].classList.add('is-next');
       const showSlide = (next: number) => {
-        slides[current].classList.remove('is-current');
+        show.querySelector('.is-leaving')?.classList.remove('is-leaving');
+        slides[current].classList.replace('is-current', 'is-leaving');
         slides[current].setAttribute('aria-hidden', 'true');
         current = next % slides.length;
-        slides[current].classList.add('is-current');
+        slides[current].classList.replace('is-next', 'is-current');
         slides[current].removeAttribute('aria-hidden');
+        prepare();
       };
       const stop = () => window.clearInterval(timer);
       const start = () => {
@@ -130,6 +132,7 @@ const slides = await Promise.all(
         }
       };
 
+      prepare();
       pause.hidden = false;
       pause.addEventListener('click', () => {
         paused = !paused;
@@ -163,9 +166,16 @@ const slides = await Promise.all(
   .slide {
     position: absolute;
     inset: 0;
-    display: grid;
+    display: none;
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
+  }
+
+  /* Only the slide showing, the next one and the one fading out are laid out. */
+  .is-current,
+  .is-next,
+  .is-leaving {
+    display: grid;
   }
 
   .panels-2,

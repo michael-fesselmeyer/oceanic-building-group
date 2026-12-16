@@ -163,8 +163,11 @@ the `cover` and `gallery` lines to paste. Until it is merged, ask the assistant 
 
 ### Feature a project on the home page
 
-Set `featured: true` in the project's file. The home page opens on a slideshow of up to six
-project covers: featured projects come first, then the others, each group in `order`. Lower
+Set `featured: true` in the project's file. The home page slideshow opens with the newest
+photographs, listed in `src/components/home/slideshow-photos.ts`, then shows up to four project
+covers: featured projects come first, then the others, each group in `order`. To change the opening
+photographs, ask the assistant to edit that list; when one of those homes gets its own project
+file, its photographs move there. Lower
 `order` numbers also come first in the portfolio, so leave gaps (10, 20, 30) to make room for later
 projects. The home page does not list projects by name; visitors reach them through the portfolio.
 

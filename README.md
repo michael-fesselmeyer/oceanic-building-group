@@ -9,7 +9,7 @@ into enquiries through a short intake form that notifies the office straight awa
 ## What it does
 
 - **A photographic first impression.** Under a white header with the logo small at its left, the
-  home page opens on a slideshow of the company's finished homes, one project at a time, each
+  home page opens on a slideshow of the company's finished homes, newest photographs first, each
   photograph slowly zooming out before the next fades in, with nothing written over them. A small button pauses it, and it stays on the first
   slide without JavaScript or with reduced motion. Just below sit the headline, the call to
   action and links into the portfolio's categories; individual projects live on the portfolio.

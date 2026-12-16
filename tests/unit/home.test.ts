@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HERO_SLIDE_LIMIT, heroSlides, listNumber } from '../../src/lib/home';
+import { HERO_SLIDE_LIMIT, heroSlides, listNumber, projectSlide } from '../../src/lib/home';
 
 const project = (id: string, featured = false, draft = false) => ({
   id,
@@ -24,6 +24,31 @@ describe('heroSlides', () => {
     const slides = heroSlides(list);
     expect(slides).toHaveLength(HERO_SLIDE_LIMIT);
     expect(ids(slides)).not.toContain('hidden');
+  });
+});
+
+describe('projectSlide', () => {
+  const photo = (name: string) => ({ src: name, width: 1200, height: 800, format: 'jpg' as const });
+
+  it('shows the cover first, then the gallery', () => {
+    const slide = projectSlide({
+      id: 'river-house',
+      data: {
+        cover: photo('cover'),
+        coverAlt: 'The river house from the dock',
+        gallery: [{ src: photo('pool'), alt: 'The pool at dusk' }],
+      },
+    });
+    expect(slide.id).toBe('river-house');
+    expect(slide.photos.map((p) => [p.src.src, p.alt])).toEqual([
+      ['cover', 'The river house from the dock'],
+      ['pool', 'The pool at dusk'],
+    ]);
+  });
+
+  it('is just the cover when there is no gallery', () => {
+    const slide = projectSlide({ id: 'x', data: { cover: photo('c'), coverAlt: 'A cover photo' } });
+    expect(slide.photos).toHaveLength(1);
   });
 });
 

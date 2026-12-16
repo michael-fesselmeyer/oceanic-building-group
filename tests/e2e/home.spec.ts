@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-// The home page opens on a slideshow of the published projects' covers. The cases the real
+// The home page opens on a slideshow: the newest photographs, then the published projects' covers. The cases the real
 // content does not have (a single photograph, testimonials, empty collections) are checked on
 // the style guide's copies of the same sections.
 
@@ -250,6 +250,40 @@ test.describe('home slideshow', () => {
     );
     await page.clock.runFor(SLIDE_INTERVAL * 3);
     expect(await current()).toBe(1);
+  });
+
+  test('opens with the newest photographs, then the projects', async ({ page }) => {
+    await page.goto('/');
+    const ids = await page
+      .locator('.hero [data-slide]')
+      .evaluateAll((items) => items.map((item) => item.getAttribute('data-slide')));
+    expect(ids[0]).toMatch(/^house-/);
+    const firstProject = ids.findIndex((id) => !id!.startsWith('house-'));
+    expect(firstProject).toBeGreaterThan(0);
+    ids.slice(firstProject).forEach((id) => expect(id).not.toMatch(/^house-/));
+  });
+
+  test('lays out only the slide showing, the next and the one fading out', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/');
+    const slides = page.locator('.hero [data-slide]');
+    const shown = () =>
+      slides.evaluateAll((items) =>
+        items.flatMap((item, index) => (getComputedStyle(item).display === 'none' ? [] : [index])),
+      );
+    expect(await shown()).toEqual([0, 1]);
+    await page.clock.runFor(SLIDE_INTERVAL + 100);
+    expect(await shown()).toEqual([0, 1, 2]);
+    await page.clock.runFor(SLIDE_INTERVAL);
+    expect(await shown()).toEqual([1, 2, 3]);
+    // A photograph is downloaded only when its slide is laid out.
+    const loaded = await slides.evaluateAll((items) =>
+      items.map(
+        (item) =>
+          item.querySelector('img')!.complete && item.querySelector('img')!.currentSrc !== '',
+      ),
+    );
+    expect(loaded.slice(4).every((value) => !value)).toBe(true);
   });
 
   test('stays on the first photograph, with no controls, when motion is reduced', async ({
