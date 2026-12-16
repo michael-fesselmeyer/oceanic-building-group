@@ -1,6 +1,7 @@
 ---
 name: Ashley Manfred
 role: Preferred interior designer
+photo: ../../assets/team/ashley-manfred.jpg
 realEstateLicensee: false
 website: https://www.ashleymanfred.com/
 order: 40

@@ -1,6 +1,7 @@
 ---
 name: John Giantinoto
 role: Managing member · Certified general contractor
+photo: ../../assets/team/john-giantinoto.jpg
 realEstateLicensee: false
 order: 30
 draft: false
