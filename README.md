@@ -13,14 +13,15 @@ into enquiries through a short intake form that notifies the office straight awa
   photograph slowly zooming out before the next fades in, with nothing written over them. A small button pauses it, and it stays on the first
   slide without JavaScript or with reduced motion. Just below sit the headline, the call to
   action and links into the portfolio's categories; individual projects live on the portfolio.
-  Below them come the four service lines as a numbered index, client testimonials once any are
+  Below them come the four service lines as a numbered index with
+  photographs of the work, client testimonials once any are
   published, and a closing band that leads to the contact page. A section with nothing to show is left out.
 - **Portfolio first.** Projects are content files with photographs, stats and a story. The
   portfolio index lays them out editorially and filters by category and status through plain
   links, so filtering works without JavaScript. Each project has its own page at
   `/portfolio/<project>/`: a full-bleed cover, the facts, the story and features, a stacked
   gallery that opens in a lightbox (plain links to large photographs without JavaScript), and
-  links to the previous and next project. Projects still being built show dated progress updates,
+  links to the contact page and to the previous and next project. Projects still being built show dated progress updates,
   newest first, and their cards say when they were last updated. Once finished, a project with
   three or more progress photographs tells how it was built, slab to handover: on wide screens the
   photograph stays in view and each caption brings its stage forward as it scrolls past, in CSS

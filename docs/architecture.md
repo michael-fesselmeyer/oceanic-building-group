@@ -232,18 +232,20 @@ Shared building blocks live in [`src/components/`](../src/components/). Each fil
 comment that says when to use it and what each prop does. Pages compose these instead of styling
 their own versions.
 
-| Component                  | Use it for                                                                                                        |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `Button`                   | The main action of a section. `primary` or `quiet`; `<a>` with `href`, else `<button>`                            |
-| `TextLink`                 | An underlined link inside or after a sentence                                                                     |
-| `SectionHeading`           | A section's heading with an optional small label; `level` keeps headings in order                                 |
-| `Photo`                    | Every photograph: AVIF and WebP, required `alt`, `widths` and `sizes`, optional caption; lazy ones rise into view |
-| `PullQuote`                | A testimonial or a line from a project story, with optional attribution                                           |
-| `StatList`                 | Label and value facts; missing values are skipped, an empty list renders nothing                                  |
-| `ProjectCard`              | A project's cover (3:2, or another `ratio`), category, title and location, linking to `/portfolio/<id>/`          |
-| `Wordmark`                 | The brand wordmark in the current text color (used by the header)                                                 |
-| `Seo`                      | Title, description, canonical, share tags and JSON-LD (used by the layout)                                        |
-| `SiteHeader`, `SiteFooter` | The page frame (used by the layout); see [Header](#header)                                                        |
+| Component                  | Use it for                                                                                                                                                                                                                                                                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                   | The main action of a section. `primary` or `quiet`; `<a>` with `href`, else `<button>`                                                                                                                                                                                                                                       |
+| `TextLink`                 | An underlined link inside or after a sentence                                                                                                                                                                                                                                                                                |
+| `SectionHeading`           | A section's heading with an optional small label; `level` keeps headings in order                                                                                                                                                                                                                                            |
+| `Photo`                    | Every photograph: AVIF and WebP, required `alt`, `widths` and `sizes`, optional caption; lazy ones rise into view                                                                                                                                                                                                            |
+| `PullQuote`                | A testimonial or a line from a project story, with optional attribution                                                                                                                                                                                                                                                      |
+| `StatList`                 | Label and value facts; missing values are skipped, an empty list renders nothing                                                                                                                                                                                                                                             |
+| `DeferredPhoto`            | A `Photo` held in a `<noscript>` until the page has loaded, then put in place as it nears the screen, so it never competes with the photograph a page opens with. Its space is kept, and without JavaScript it loads as usual. Used by the portfolio's cards after the first, the home page's services and project galleries |
+| `ClosingPrompt`            | A ruled invitation with the contact button, near the end of the portfolio, project and About pages                                                                                                                                                                                                                           |
+| `ProjectCard`              | A project's cover (3:2, or another `ratio`), category, title and location, linking to `/portfolio/<id>/`                                                                                                                                                                                                                     |
+| `Wordmark`                 | The brand wordmark in the current text color (used by the header)                                                                                                                                                                                                                                                            |
+| `Seo`                      | Title, description, canonical, share tags and JSON-LD (used by the layout)                                                                                                                                                                                                                                                   |
+| `SiteHeader`, `SiteFooter` | The page frame (used by the layout); see [Header](#header)                                                                                                                                                                                                                                                                   |
 
 Components used by a single page type live in a subfolder named after it. `project/` holds the
 project page's parts: `ProjectArticle` (the whole page body), `ProjectGallery`,
@@ -305,7 +307,8 @@ nothing to show. The home page lists no individual projects, at the owner's requ
 photographs and the links lead to the portfolio.
 
 - **Slideshow.** [`HomeHero`](../src/components/home/HomeHero.astro) fills the rest of the
-  first screen under the header, with nothing written over it. It opens with the newest
+  first screen under the header, with nothing written over it; from 800px down it is a 4:3 frame,
+  and on phones a square, so a landscape photograph is not cropped to a sliver. It opens with the newest
   photographs, listed in
   [`slideshow-photos.ts`](../src/components/home/slideshow-photos.ts) (homes whose project pages
   are not written yet; their masters are in `src/assets/home-slideshow/`), then up to four
@@ -337,7 +340,9 @@ photographs and the links lead to the portfolio.
   introduction carries the page as before.
 - **Services.** [`HomeServices`](../src/components/home/HomeServices.astro) lists the `services`
   collection as a numbered, ruled index beside a short introduction that stays in view on wide
-  screens. Each title links to its page and the whole row is clickable.
+  screens. Each title links to its page and the whole row is clickable. `servicePhotos()` gives a
+  row the cover of the first published project of its kind that no earlier row has used; a service
+  with none, such as commercial work until a commercial project is published, is text alone.
 - **Testimonials.** [`HomeTestimonials`](../src/components/home/HomeTestimonials.astro) shows
   quotes from `getTestimonials()` (those about the design partner stay on her page): the first
   set large with `PullQuote`, up to two more smaller beside each other. A quote names its project
@@ -492,10 +497,8 @@ label, its own title and description, and a rule for which projects it shows.
   slug would therefore be unreachable, and a unit test fails if one is added.
 - **Layout.** Cards repeat a pattern of four widths on a 12-column grid (8, 4, 5, 7) and become one
   column at 800px. Cards are `ProjectCard`s, so a cover, category and title are all one link.
-- **One photograph first.** Every card but the first is `deferred`: its cover sits in a `<noscript>`
-  until the page has loaded, then a small script puts it in place as the card comes within a screen
-  of view. The first card's photograph, the page's largest, so downloads on its own. Without
-  JavaScript every cover loads as usual, and each keeps its space, so nothing moves.
+- **One photograph first.** Every card but the first is `deferred` (see `DeferredPhoto`), so the first
+  card's photograph, the page's largest, downloads on its own.
 
 To add a filter, add it to `PORTFOLIO_FILTERS`, add a page next to the others that passes it to
 `PortfolioLayout`, and add it to the filter list in `tests/e2e/portfolio.spec.ts`.
@@ -998,15 +1001,15 @@ and audits one page of every type, with a minimum score of 95 in performance, ac
 practices and SEO. A page that misses the budget is fixed, never excused.
 
 - **Two lists.** [`lighthouserc.json`](../lighthouserc.json) holds the pages meant to be indexed:
-  home, portfolio, a project, the services index, a service, process, interior design, contact,
-  privacy and terms. [`lighthouserc.noindex.json`](../lighthouserc.noindex.json) holds the pages
+  home, portfolio, two projects, the services index, a service, process, about, the areas index, a
+  town, contact, privacy and terms. [`lighthouserc.noindex.json`](../lighthouserc.noindex.json) holds the pages
   that are `noindex` on purpose (the 404 page and the form's thank-you page). Lighthouse scores
   `noindex` as an SEO failure, so that list skips only the `is-crawlable` audit; every other audit
   and every threshold is the same. Before the audit,
   [`scripts/check-audit-pages.mjs`](../scripts/check-audit-pages.mjs) checks the launched build:
   every listed page exists, the first list is indexable and the second carries `noindex`.
-- **The project page.** Every real project is a draft for now, so the launched build has no
-  project page. The Lighthouse build also sets `PUBLIC_AUDIT_FIXTURES=true`, which adds one
+- **The project page.** One real project is audited, with its full gallery of photographs. No real
+  project has every part yet, so the Lighthouse build also sets `PUBLIC_AUDIT_FIXTURES=true`, which adds one
   made-up, non-draft project at `/portfolio/audit-example/` (`auditProject` in
   [`src/lib/examples.ts`](../src/lib/examples.ts): a cover, stats, features, a three-photograph
   gallery, a five-stage "How it was built" story and the design partner credit), so the audit
