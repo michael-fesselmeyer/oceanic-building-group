@@ -4,7 +4,8 @@
 // progress (under-construction projects only), the gallery, before-and-after
 // comparisons, the story of how it was built (completed projects with enough
 // progress photographs), the
-// interior design credit and the links to the neighboring projects. Used by
+// interior design credit, the invitation to get in touch and the links to
+// the neighboring projects. Used by
 // src/pages/portfolio/[project].astro, and by the style guide with made-up
 // projects to show the edge cases.
 //
@@ -21,6 +22,7 @@
 // Every optional part (stats, features, progress, gallery, before and after,
 // build story, credit, neighbors)
 // is left out entirely when the project has nothing for it.
+import ClosingPrompt from '../ClosingPrompt.astro';
 import Photo from '../Photo.astro';
 import StatList from '../StatList.astro';
 import TextLink from '../TextLink.astro';
@@ -215,6 +217,8 @@ const LONG_TITLE = 48;
       <ProjectBuildStory stages={buildStory} label={`How ${title} was built`} />
     </section>
   )}
+
+  <ClosingPrompt />
 
   {(previous || next) && (
     <div class="container pager">

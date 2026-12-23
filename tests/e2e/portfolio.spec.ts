@@ -55,6 +55,14 @@ test.describe('portfolio index', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('ends with an invitation to get in touch', async ({ page }) => {
+    const prompt = page.getByRole('complementary', { name: 'Tell us about your project' });
+    await expect(prompt.getByRole('link', { name: 'Start a Project' })).toHaveAttribute(
+      'href',
+      '/contact/',
+    );
+  });
+
   test('is in the main navigation', async ({ page }) => {
     // On phones the navigation sits behind the menu button, so check the markup.
     const link = page.locator('nav[aria-label="Main"] a[href="/portfolio/"]');

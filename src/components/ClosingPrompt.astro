@@ -1,0 +1,44 @@
+---
+// The last thing on a page that is not itself about getting in touch: a ruled line with an
+// invitation and the button to /contact/. The page's footer, or its links to more pages, follow.
+//
+//   title  The invitation. One short sentence.
+import Button from './Button.astro';
+import { contactLink } from '../lib/site';
+
+interface Props {
+  title?: string;
+}
+
+const { title = 'Tell us about your project' } = Astro.props;
+---
+
+<aside class="closing" aria-labelledby="closing-heading">
+  <div class="container closing-grid">
+    <h2 id="closing-heading">{title}</h2>
+    <p>
+      <Button href={contactLink.href}>{contactLink.label}</Button>
+    </p>
+  </div>
+</aside>
+
+<style>
+  /* No fill: the footer keeps its own space above it, and a band would leave a gap. */
+  .closing {
+    padding-top: var(--section-gap);
+  }
+
+  .closing-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5) var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-heading);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+  }
+</style>

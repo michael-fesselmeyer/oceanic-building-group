@@ -4,14 +4,14 @@
 // principals' experience come from src/lib/site.ts. The team is the team
 // collection, one Markdown file per person in src/content/team/. With no
 // published team member the team section is left out.
-import Button from '../components/Button.astro';
+import ClosingPrompt from '../components/ClosingPrompt.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import TextLink from '../components/TextLink.astro';
 import TeamList from '../components/about/TeamList.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getTeam } from '../lib/content';
 import { aboutFacts } from '../lib/about';
-import { contactLink, site } from '../lib/site';
+import { site } from '../lib/site';
 import { teamCard } from '../lib/team';
 
 const team = (await getTeam()).map((member) => teamCard(member.id, member.data, member.body));
@@ -81,14 +81,7 @@ const experience = site.principalsExperienceYears;
       </section>
     )}
 
-    <aside class="closing" aria-labelledby="closing-heading">
-      <div class="container closing-grid">
-        <h2 id="closing-heading">Tell us about your project</h2>
-        <p class="closing-action">
-          <Button href={contactLink.href}>{contactLink.label}</Button>
-        </p>
-      </div>
-    </aside>
+    <ClosingPrompt />
   </article>
 </BaseLayout>
 
@@ -190,25 +183,6 @@ const experience = site.principalsExperienceYears;
 
   .team-body {
     margin-top: var(--space-7);
-  }
-
-  /* No fill: the footer keeps its own space above it, and a band would leave a gap. */
-  .closing {
-    padding-top: var(--section-gap);
-  }
-
-  .closing-grid {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-5) var(--space-6);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--color-heading);
-  }
-
-  .closing h2 {
-    font-size: var(--text-2xl);
   }
 
   @media (max-width: 1100px) {

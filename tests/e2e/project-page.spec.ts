@@ -88,6 +88,17 @@ test.describe('project page with every part', () => {
     expect(portrait!.width).toBeLessThanOrEqual(wide!.width);
   });
 
+  test('invites the visitor to get in touch after the photographs', async ({ page }) => {
+    const prompt = page.getByRole('complementary', { name: 'Tell us about your project' });
+    await expect(prompt.getByRole('link', { name: 'Start a Project' })).toHaveAttribute(
+      'href',
+      '/contact/',
+    );
+    const top = async (selector: string) => (await page.locator(selector).boundingBox())!.y;
+    expect(await top('.closing')).toBeGreaterThan(await top('.gallery-band'));
+    expect(await top('.closing')).toBeLessThan(await top('nav.pager'));
+  });
+
   test('links to the previous and next projects', async ({ page }) => {
     const pager = page.getByRole('navigation', { name: 'More projects' });
     await expect(pager.getByRole('link')).toHaveCount(2);
@@ -122,7 +133,8 @@ test.describe('project page with only the required fields', () => {
     const article = page.locator('article.project');
     await expect(article.locator('.facts')).toHaveCount(0);
     await expect(article.locator('dl.stat-list')).toHaveCount(0);
-    await expect(article.locator('aside')).toHaveCount(0);
+    // The invitation to get in touch is always there; the details beside the story are not.
+    await expect(article.locator('aside:not(.closing)')).toHaveCount(0);
     await expect(article.locator('[data-gallery]')).toHaveCount(0);
     await expect(article.locator('.gallery-band')).toHaveCount(0);
     await expect(page.getByRole('navigation', { name: 'More projects' })).toHaveCount(0);
