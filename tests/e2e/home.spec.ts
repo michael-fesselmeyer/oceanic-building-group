@@ -63,6 +63,30 @@ test.describe('home page', () => {
     expect(shape).toBeGreaterThan(1);
   });
 
+  test('on a phone, keeps most of each photograph and the headline on the first screen', async ({
+    page,
+  }, testInfo) => {
+    test.skip(!testInfo.project.use.isMobile, 'phones only');
+    const hero = (await page.locator('.hero').boundingBox())!;
+    expect(hero.height).toBeLessThanOrEqual(hero.width + 1);
+    const headline = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+    expect(headline.y).toBeLessThan(page.viewportSize()!.height);
+  });
+
+  test('shows photographs of the work beside the services, inside their links', async ({
+    page,
+  }) => {
+    const rows = page.locator('.home-services li.has-photo');
+    expect(await rows.count()).toBeGreaterThan(0);
+    const row = rows.first();
+    const href = await row.getByRole('link').getAttribute('href');
+    await row.scrollIntoViewIfNeeded();
+    await expect(row.locator('img')).toBeVisible();
+    const photo = (await row.locator('img').boundingBox())!;
+    await page.mouse.click(photo.x + photo.width / 2, photo.y + photo.height / 2);
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+  });
+
   test('puts the headline, the call to action and links into the work below it', async ({
     page,
   }) => {

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { HERO_SLIDE_LIMIT, heroSlides, listNumber, projectSlide } from '../../src/lib/home';
+import {
+  HERO_SLIDE_LIMIT,
+  heroSlides,
+  listNumber,
+  projectSlide,
+  servicePhotos,
+} from '../../src/lib/home';
 
 const project = (id: string, featured = false, draft = false) => ({
   id,
@@ -24,6 +30,41 @@ describe('heroSlides', () => {
     const slides = heroSlides(list);
     expect(slides).toHaveLength(HERO_SLIDE_LIMIT);
     expect(ids(slides)).not.toContain('hidden');
+  });
+});
+
+describe('servicePhotos', () => {
+  const built = (id: string, category: string, draft = false) => ({
+    id,
+    data: {
+      category,
+      draft,
+      cover: { src: id, width: 1200, height: 800, format: 'jpg' as const },
+      coverAlt: `The front of ${id}`,
+    },
+  });
+  const services = ['custom-homes', 'renovations', 'commercial', 'investors'];
+  const names = (projects: ReturnType<typeof built>[]) =>
+    servicePhotos(services, projects).map((photo) => photo?.src.src);
+
+  it('gives each service the first project of its kind, and never the same one twice', () => {
+    const projects = [
+      built('river', 'custom-home'),
+      built('beach', 'custom-home'),
+      built('cottage', 'renovation'),
+      built('office', 'commercial'),
+    ];
+    expect(names(projects)).toEqual(['river', 'cottage', 'office', 'beach']);
+    expect(servicePhotos(services, projects)[0]?.alt).toBe('The front of river');
+  });
+
+  it('leaves a service without a photograph rather than borrow another kind', () => {
+    const projects = [built('river', 'custom-home'), built('barn', 'commercial', true)];
+    expect(names(projects)).toEqual(['river', undefined, undefined, undefined]);
+  });
+
+  it('gives an unknown service none', () => {
+    expect(servicePhotos(['painting'], [built('river', 'custom-home')])).toEqual([undefined]);
   });
 });
 

@@ -2,6 +2,9 @@
 // project pages are not written yet. Each is one slide, in this order. When a home gets its own
 // project file, move its photographs there and drop them from this list.
 //
+// The first one opens the page: a sharp photograph, at least 1200px wide, whose subject sits in the
+// middle, since phones crop the sides.
+//
 // Masters live in src/assets/home-slideshow/, at most 2400px on the long edge and without
 // location or camera data, like every other photograph on the site.
 import houseAKitchen from '../../assets/home-slideshow/house-a-kitchen.jpg';
@@ -18,9 +21,9 @@ import type { HeroSlide } from '../../lib/home';
 
 const photos = [
   {
-    id: 'house-a-driveway',
-    src: houseADriveway,
-    alt: 'A white two-story home with twin garage doors at the end of a long, palm-lined driveway',
+    id: 'house-a-front-door',
+    src: houseAFrontDoor,
+    alt: 'Blue double front doors at the end of a garden path, framed by palms',
   },
   {
     id: 'house-b-river-at-dusk',
@@ -48,9 +51,9 @@ const photos = [
     alt: 'A long pool in front of a white home with lit covered terraces',
   },
   {
-    id: 'house-a-front-door',
-    src: houseAFrontDoor,
-    alt: 'Blue double front doors at the end of a garden path, framed by palms',
+    id: 'house-a-driveway',
+    src: houseADriveway,
+    alt: 'A white two-story home with twin garage doors at the end of a long, palm-lined driveway',
   },
   {
     id: 'house-c-front',

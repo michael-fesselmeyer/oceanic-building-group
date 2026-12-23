@@ -1,11 +1,13 @@
 ---
 // "What we build" on the home page: the service lines as a numbered, ruled
-// index beside a short introduction, each title linking to its page.
+// index beside a short introduction, each title linking to its page and each
+// with a photograph of the company's work where there is one to show.
 //
 //   services  The service lines in order. With none, nothing is rendered.
 //
 // The introduction stays in view while the list scrolls past it on wide
 // screens; from 800px down the two stack.
+import DeferredPhoto from '../DeferredPhoto.astro';
 import SectionHeading from '../SectionHeading.astro';
 import TextLink from '../TextLink.astro';
 import { listNumber, type HomeService } from '../../lib/home';
@@ -34,7 +36,7 @@ const { services } = Astro.props;
     </div>
     <ol role="list" class="list">
       {services.map((service, index) => (
-        <li class="row">
+        <li class:list={['row', { 'has-photo': service.photo }]}>
           <p class="number" aria-hidden="true">
             {listNumber(index)}
           </p>
@@ -44,6 +46,17 @@ const { services } = Astro.props;
             </h3>
             <p class="summary">{service.summary}</p>
           </div>
+          {service.photo && (
+            <div class="photo-frame">
+              <DeferredPhoto
+                src={service.photo.src}
+                alt={service.photo.alt}
+                widths={[320, 480, 640, 960]}
+                sizes="(max-width: 520px) 100vw, (max-width: 800px) 36vw, 16rem"
+                ratio="3 / 2"
+              />
+            </div>
+          )}
         </li>
       ))}
     </ol>
@@ -62,7 +75,7 @@ const { services } = Astro.props;
   .intro {
     position: sticky;
     top: calc(var(--header-height) + var(--space-6));
-    grid-column: 1 / 6;
+    grid-column: 1 / 5;
     display: grid;
     gap: var(--space-5);
   }
@@ -72,7 +85,7 @@ const { services } = Astro.props;
   }
 
   .list {
-    grid-column: 7 / -1;
+    grid-column: 5 / -1;
     border-top: 1px solid var(--color-heading);
   }
 
@@ -83,6 +96,10 @@ const { services } = Astro.props;
     gap: var(--space-5);
     padding-block: var(--space-6);
     border-bottom: 1px solid var(--color-border);
+  }
+
+  .has-photo {
+    grid-template-columns: var(--space-8) minmax(0, 1fr) var(--width-thumb);
   }
 
   .number {
@@ -110,6 +127,8 @@ const { services } = Astro.props;
     content: '';
     position: absolute;
     inset: 0;
+    /* Over the photograph too, so it is part of the link. */
+    z-index: 1;
   }
 
   h3 a:focus-visible {
@@ -146,6 +165,14 @@ const { services } = Astro.props;
     .list {
       grid-column: auto;
     }
+
+    .row {
+      grid-template-columns: var(--space-7) minmax(0, 1fr);
+    }
+
+    .has-photo {
+      grid-template-columns: var(--space-7) minmax(0, 3fr) minmax(0, 2fr);
+    }
   }
 
   @media (max-width: 520px) {
@@ -153,6 +180,12 @@ const { services } = Astro.props;
       grid-template-columns: var(--space-7) minmax(0, 1fr);
       gap: var(--space-3);
       padding-block: var(--space-5);
+    }
+
+    .photo-frame {
+      grid-row: 1;
+      grid-column: 1 / -1;
+      margin-bottom: var(--space-3);
     }
   }
 </style>

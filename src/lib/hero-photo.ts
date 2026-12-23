@@ -46,10 +46,14 @@ export async function coverPreload(cover: Source): Promise<ImagePreload> {
  * How a home slideshow slide is laid out, by the number of photographs on it: the crop each
  * photograph gets (width over height; `null` keeps the photograph as it is) and how wide it shows.
  * One fills the screen; two stand side by side, each nearly square; four make a two-by-two grid of
- * wide frames. On a phone only the first photograph of a slide shows, across the whole width.
+ * wide frames. On a phone only the first photograph of a slide shows, across the whole width. A
+ * single photograph is cropped by the frame, so on narrow screens, where the frame is 4:3 and then
+ * square, a 3:2 photograph is drawn wider than the screen and `sizes` allows for it. On phones it
+ * asks for a little less than the full 150vw: sharp screens still get the largest file, and others
+ * one light enough for the page's speed budget.
  */
 export const PANEL_LAYOUTS = {
-  1: { aspect: null, sizes: '100vw' },
+  1: { aspect: null, sizes: '(max-width: 520px) 130vw, (max-width: 800px) 113vw, 100vw' },
   2: { aspect: 1, sizes: '(max-width: 800px) 100vw, 50vw' },
   4: { aspect: 2, sizes: '(max-width: 800px) 100vw, 50vw' },
 } as const;

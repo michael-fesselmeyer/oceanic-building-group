@@ -50,6 +50,48 @@ export interface HomeService {
   title: string;
   summary: string;
   href: string;
+  /** A photograph of the company's own work. Left out, the service is text alone. */
+  photo?: HomePhoto;
+}
+
+export interface HomePhoto {
+  src: ImageMetadata;
+  alt: string;
+}
+
+/**
+ * The project category whose photograph stands for a service on the home page. Investor
+ * partnerships build homes to sell, so they borrow a custom home's.
+ */
+const PHOTO_CATEGORY: Readonly<Record<string, string>> = {
+  'custom-homes': 'custom-home',
+  renovations: 'renovation',
+  commercial: 'commercial',
+  investors: 'custom-home',
+};
+
+/**
+ * A cover for each service, in the services' order: the first published project of its category
+ * that no earlier service has used. A service with no such project gets none, so commercial work
+ * is never shown with a photograph of a house.
+ */
+export function servicePhotos(
+  serviceIds: readonly string[],
+  projects: readonly {
+    id: string;
+    data: { category: string; draft?: boolean; cover: ImageMetadata; coverAlt: string };
+  }[],
+): (HomePhoto | undefined)[] {
+  const used = new Set<string>();
+  return serviceIds.map((serviceId) => {
+    const project = projects.find(
+      ({ id, data }) =>
+        data.draft !== true && data.category === PHOTO_CATEGORY[serviceId] && !used.has(id),
+    );
+    if (!project) return undefined;
+    used.add(project.id);
+    return { src: project.data.cover, alt: project.data.coverAlt };
+  });
 }
 
 /** A client testimonial, already reduced to plain text. */

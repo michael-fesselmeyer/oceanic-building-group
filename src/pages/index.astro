@@ -13,24 +13,38 @@ import { slideshowPhotos } from '../components/home/slideshow-photos';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getProjects, getServices, getTestimonials, testimonialQuote } from '../lib/content';
 import { heroPanelSources, preloadsFor } from '../lib/hero-photo';
-import { HERO_PANELS, heroSlides, projectSlide, type HomeQuote } from '../lib/home';
+import {
+  HERO_PANELS,
+  heroSlides,
+  projectSlide,
+  servicePhotos,
+  type HomeQuote,
+  type HomeService,
+} from '../lib/home';
 import { servicePath } from '../lib/services';
 
 // The newest photographs open the slideshow, then the projects' covers.
-const slides = [...slideshowPhotos, ...heroSlides(await getProjects()).map(projectSlide)];
+const projects = await getProjects();
+const slides = [...slideshowPhotos, ...heroSlides(projects).map(projectSlide)];
 // The first slide opens the page, so its AVIF sources are preloaded ahead of the fonts.
 const preloadImages = slides[0]
   ? preloadsFor(await heroPanelSources(slides[0].photos[0].src, HERO_PANELS))
   : [];
 
-const services = (await getServices()).map((service) => ({
+const serviceEntries = await getServices();
+const photos = servicePhotos(
+  serviceEntries.map((service) => service.id),
+  projects,
+);
+const services: HomeService[] = serviceEntries.map((service, index) => ({
   title: service.data.title,
   summary: service.data.summary,
   href: servicePath(service.id),
+  photo: photos[index],
 }));
 
 // A quote names its project only when that project is published.
-const projectTitles = new Map((await getProjects()).map((p) => [p.id, p.data.title]));
+const projectTitles = new Map(projects.map((p) => [p.id, p.data.title]));
 const quotes: HomeQuote[] = (await getTestimonials()).map((item) => ({
   quote: testimonialQuote(item),
   attribution: item.data.attribution,

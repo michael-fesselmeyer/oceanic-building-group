@@ -124,6 +124,8 @@
   --width-lede: 30rem;
   /* Narrowest the contact form's privacy note gets before the submit button wraps below it. */
   --width-note: 16rem;
+  /* The photograph beside a service on the home page. */
+  --width-thumb: 16rem;
   /* Contents column of the legal pages, and the same on small laptops. */
   --width-sidebar: 14rem;
   --width-sidebar-narrow: 11rem;

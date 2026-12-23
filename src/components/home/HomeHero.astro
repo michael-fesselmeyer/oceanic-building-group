@@ -292,8 +292,15 @@ const slides = await Promise.all(
     display: block;
   }
 
-  /* Phones: one photograph per slide, across the whole width. */
+  /* Narrow screens: one photograph per slide, across the whole width, in a frame near the
+     photographs' own shape. A tall one would crop away most of each and blur the rest. The
+     `sizes` of PANEL_LAYOUTS[1] follow these shapes. */
   @media (max-width: 800px) {
+    .hero:not(.no-photo) {
+      min-height: 0;
+      aspect-ratio: 4 / 3;
+    }
+
     .slide {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
@@ -301,6 +308,12 @@ const slides = await Promise.all(
 
     .panel:not(:first-child) {
       display: none;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .hero:not(.no-photo) {
+      aspect-ratio: 1;
     }
   }
 </style>
