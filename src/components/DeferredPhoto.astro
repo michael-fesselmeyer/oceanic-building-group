@@ -1,0 +1,54 @@
+---
+// A photograph held back until the page has loaded, then put in place as it comes within a screen
+// of view, when the browser fetches it. Plain lazy loading is not enough for a photograph just
+// below the first screen: browsers fetch it early, where it competes with the one the page opens
+// with. Use it for photographs near the top of a page that opens with a large one.
+//
+// Takes what Photo takes, but for `eager` and `caption`. The photograph sits in a <noscript>, so without JavaScript it
+// loads as usual, and its space is kept from the start, so nothing moves. Until it is in place its
+// alt text is not on the page: a link around it needs a name of its own.
+import type { ComponentProps } from 'astro/types';
+import Photo from './Photo.astro';
+
+type Props = Omit<ComponentProps<typeof Photo>, 'eager' | 'caption'>;
+
+const { src, ratio } = Astro.props;
+const shape = ratio ?? `${src.width} / ${src.height}`;
+---
+
+<div style={`aspect-ratio: ${shape}`}>
+  <noscript data-deferred-photo>
+    <Photo {...Astro.props} />
+  </noscript>
+</div>
+
+<script>
+  const show = (holder: Element) => {
+    holder.insertAdjacentHTML('afterend', holder.textContent ?? '');
+    holder.remove();
+  };
+
+  const start = () => {
+    const holders = document.querySelectorAll('noscript[data-deferred-photo]');
+    if (holders.length === 0) return;
+    if (!('IntersectionObserver' in window)) {
+      holders.forEach(show);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          const holder = entry.target.querySelector('noscript[data-deferred-photo]');
+          if (holder) show(holder);
+        }
+      },
+      { rootMargin: '100% 0px' },
+    );
+    holders.forEach((holder) => observer.observe(holder.parentElement!));
+  };
+
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
+</script>

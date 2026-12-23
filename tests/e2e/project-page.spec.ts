@@ -72,6 +72,9 @@ test.describe('project page with every part', () => {
     for (const [index, item] of (await items.all()).entries()) {
       await expect(item).toHaveAttribute('id', `photo-${index + 1}`);
       await expect(item).toHaveAttribute('data-gallery-index', String(index));
+      // The link is named even before its photograph is in place.
+      await expect(item.locator('a')).toHaveAttribute('aria-label', /.{10,}/);
+      await item.scrollIntoViewIfNeeded();
       await expect(item.locator('img')).toHaveAttribute('alt', /.{10,}/);
     }
 

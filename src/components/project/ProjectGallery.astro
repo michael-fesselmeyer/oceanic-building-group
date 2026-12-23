@@ -17,9 +17,12 @@
 // `data-gallery-item` with its zero-based position in `data-gallery-index`.
 // Each item also has an id ("photo-1", "photo-2"...) so a photograph can be
 // linked to directly.
+//
+// The photographs are deferred, so the cover above downloads on its own. Each link carries its
+// photograph's alt text as its name, for the time before the photograph is in place.
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
-import Photo from '../Photo.astro';
+import DeferredPhoto from '../DeferredPhoto.astro';
 import Lightbox from './Lightbox.astro';
 import { aspectRatio } from '../../lib/project-page';
 
@@ -56,8 +59,13 @@ const large = await Promise.all(
             data-gallery-item
             data-gallery-index={index}
           >
-            <a class="gallery-link" href={large[index]!.src} data-gallery-link>
-              <Photo
+            <a
+              class="gallery-link"
+              href={large[index]!.src}
+              aria-label={photo.alt}
+              data-gallery-link
+            >
+              <DeferredPhoto
                 src={photo.src}
                 alt={photo.alt}
                 widths={[640, 960, 1280, 1920, 2400]}
