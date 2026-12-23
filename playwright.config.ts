@@ -43,7 +43,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `python3 -m http.server ${port} --bind 127.0.0.1 --directory dist/client`,
+      command: `python3 scripts/serve-dist.py ${port}`,
       url: `http://127.0.0.1:${port}/`,
       reuseExistingServer: !process.env.CI,
     },
