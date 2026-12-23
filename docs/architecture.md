@@ -508,6 +508,10 @@ label, its own title and description, and a rule for which projects it shows.
   slug would therefore be unreachable, and a unit test fails if one is added.
 - **Layout.** Cards repeat a pattern of four widths on a 12-column grid (8, 4, 5, 7) and become one
   column at 800px. Cards are `ProjectCard`s, so a cover, category and title are all one link.
+- **One photograph first.** Every card but the first is `deferred`: its cover sits in a `<noscript>`
+  until the page has loaded, then a small script puts it in place as the card comes within a screen
+  of view. The first card's photograph, the page's largest, so downloads on its own. Without
+  JavaScript every cover loads as usual, and each keeps its space, so nothing moves.
 
 To add a filter, add it to `PORTFOLIO_FILTERS`, add a page next to the others that passes it to
 `PortfolioLayout`, and add it to the filter list in `tests/e2e/portfolio.spec.ts`.

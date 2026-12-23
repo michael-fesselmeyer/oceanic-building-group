@@ -62,6 +62,50 @@ test.describe('portfolio index', () => {
   });
 });
 
+test.describe('card photographs', () => {
+  test('after the first wait for the page to load, then appear as they near the screen', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/portfolio/');
+    const total = await cards(page).count();
+    test.skip(total < 2, 'needs two projects');
+
+    const html = await (await request.get('/portfolio/')).text();
+    expect(html.match(/<noscript data-deferred-photo/g)).toHaveLength(total - 1);
+    await expect(cards(page).first().locator('img')).toHaveAttribute('fetchpriority', 'high');
+
+    for (const card of await cards(page).all()) {
+      await card.scrollIntoViewIfNeeded();
+      const photo = card.locator('.cover img');
+      await expect(photo).toHaveCount(1);
+      await expect
+        .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+        .toBe(true);
+    }
+    await expect(page.locator('noscript[data-deferred-photo]')).toHaveCount(0);
+  });
+
+  test('never move the page as they arrive', async ({ page }) => {
+    await page.goto('/portfolio/');
+    const heights = () =>
+      page.locator('.project-card .cover').evaluateAll((els) => els.map((el) => el.clientHeight));
+    const before = await heights();
+    for (const card of await cards(page).all()) await card.scrollIntoViewIfNeeded();
+    await expect(page.locator('noscript[data-deferred-photo]')).toHaveCount(0);
+    expect(await heights()).toEqual(before);
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('are all there from the start', async ({ page }) => {
+      await page.goto('/portfolio/');
+      await expect(page.locator('.project-card .cover img')).toHaveCount(await cards(page).count());
+    });
+  });
+});
+
 test.describe('filters', () => {
   test('are links in a filter bar, and only for filters that have projects', async ({ page }) => {
     await page.goto('/portfolio/');
