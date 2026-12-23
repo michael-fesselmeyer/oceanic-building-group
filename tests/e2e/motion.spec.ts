@@ -47,8 +47,9 @@ test.describe('scroll-driven reveals', () => {
   });
 
   test('fade a photograph in as it scrolls into view', async ({ page }) => {
+    // Cards after the first get their photograph once the page has loaded (ProjectCard, deferred).
+    await expect.poll(() => firstBelowFold(page)).toBeGreaterThanOrEqual(0);
     const index = await firstBelowFold(page);
-    expect(index).toBeGreaterThanOrEqual(0);
     // Hidden while below the screen: proves the reveal follows the page, not a box around it.
     await expect.poll(() => opacity(page, '[data-reveal]', index)).toBe(0);
     await page.locator('[data-reveal]').nth(index).scrollIntoViewIfNeeded();
@@ -59,15 +60,17 @@ test.describe('scroll-driven reveals', () => {
   test('leave everything already on screen fully revealed', async ({ page }) => {
     // The style guide opens with section headings on the first screen.
     await page.goto('/style-guide/');
-    const progress = await page
-      .locator('[data-reveal]')
-      .evaluateAll((els) =>
-        els
-          .filter((el) => el.getBoundingClientRect().bottom <= window.innerHeight)
-          .flatMap((el) => el.getAnimations().map((a) => a.effect?.getComputedTiming().progress)),
-      );
-    expect(progress.length).toBeGreaterThan(0);
-    progress.forEach((value) => expect(value).toBe(1));
+    // A scroll timeline has no progress until the browser's first frame, so wait for one.
+    const progress = () =>
+      page
+        .locator('[data-reveal]')
+        .evaluateAll((els) =>
+          els
+            .filter((el) => el.getBoundingClientRect().bottom <= window.innerHeight)
+            .flatMap((el) => el.getAnimations().map((a) => a.effect?.getComputedTiming().progress)),
+        );
+    await expect.poll(async () => (await progress()).length).toBeGreaterThan(0);
+    await expect.poll(async () => (await progress()).every((value) => value === 1)).toBe(true);
   });
 
   test('never fade text, so its contrast holds while it is revealed', async ({ page }) => {

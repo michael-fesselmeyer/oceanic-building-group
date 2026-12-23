@@ -101,6 +101,7 @@ const countLabel = `${projects.length} ${projects.length === 1 ? 'project' : 'pr
                   headingLevel={2}
                   sizes={slot.sizes}
                   eager={index === 0}
+                  deferred={index > 0}
                 />
               </li>
             );

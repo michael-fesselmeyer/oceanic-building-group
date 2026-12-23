@@ -14,6 +14,11 @@
 //                 of a page.
 //   ratio         Shape of the cover, "3 / 2" by default. Editorial layouts
 //                 mix in a portrait "4 / 5" to vary the rhythm.
+//   deferred      Hold the cover back until the page has loaded, then fetch it
+//                 as the card nears the screen. For a page of many cards, so
+//                 the first card's photograph downloads on its own; never with
+//                 `eager`. The cover sits in <noscript>, so without JavaScript
+//                 it loads as usual, and its space is kept so nothing moves.
 //
 // The cover carries the project's view-transition name, so it moves into the
 // project page's cover on navigation. Show a project at most once per page.
@@ -30,6 +35,7 @@ interface Props {
   sizes?: string;
   eager?: boolean;
   ratio?: string;
+  deferred?: boolean;
 }
 
 const {
@@ -38,8 +44,10 @@ const {
   sizes = '(max-width: 800px) 100vw, 50vw',
   eager = false,
   ratio = '3 / 2',
+  deferred = false,
 } = Astro.props;
 
+const CARD_WIDTHS = [480, 800, 1200, 1600];
 const { title, location, category, status, cover, coverAlt } = project.data;
 const Heading = `h${headingLevel}` as const;
 const href = `/portfolio/${project.id}/`;
@@ -49,17 +57,31 @@ const lastUpdate = latestProgressDate(project.data);
 ---
 
 <article class="project-card">
-  <div class="cover">
-    <Photo
-      src={cover}
-      alt={coverAlt}
-      widths={[480, 800, 1200, 1600]}
-      sizes={sizes}
-      ratio={ratio}
-      eager={eager}
-      transitionName={projectTransitionName(project.id)}
-      transitionClass={PROJECT_TRANSITION_CLASS}
-    />
+  <div class="cover" style={deferred ? `aspect-ratio: ${ratio}` : undefined}>
+    {deferred ? (
+      <noscript data-deferred-photo>
+        <Photo
+          src={cover}
+          alt={coverAlt}
+          widths={CARD_WIDTHS}
+          sizes={sizes}
+          ratio={ratio}
+          transitionName={projectTransitionName(project.id)}
+          transitionClass={PROJECT_TRANSITION_CLASS}
+        />
+      </noscript>
+    ) : (
+      <Photo
+        src={cover}
+        alt={coverAlt}
+        widths={CARD_WIDTHS}
+        sizes={sizes}
+        ratio={ratio}
+        eager={eager}
+        transitionName={projectTransitionName(project.id)}
+        transitionClass={PROJECT_TRANSITION_CLASS}
+      />
+    )}
   </div>
   <p class="label meta">
     {PROJECT_CATEGORY_LABELS[category]}
@@ -75,6 +97,40 @@ const lastUpdate = latestProgressDate(project.data);
     </p>
   )}
 </article>
+
+<script>
+  // Deferred covers: once the page has loaded, each one is put in place as its card comes within
+  // a screen or so of view, and the browser then fetches it. Until load, nothing competes with the
+  // first card's photograph.
+  const show = (holder: Element) => {
+    holder.insertAdjacentHTML('afterend', holder.textContent ?? '');
+    holder.remove();
+  };
+
+  const start = () => {
+    const holders = document.querySelectorAll('noscript[data-deferred-photo]');
+    if (holders.length === 0) return;
+    if (!('IntersectionObserver' in window)) {
+      holders.forEach(show);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          const holder = entry.target.querySelector('noscript[data-deferred-photo]');
+          if (holder) show(holder);
+        }
+      },
+      { rootMargin: '100% 0px' },
+    );
+    holders.forEach((holder) => observer.observe(holder.parentElement!));
+  };
+
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
+</script>
 
 <style>
   .project-card {
